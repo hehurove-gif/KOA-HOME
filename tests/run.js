@@ -574,6 +574,42 @@ async function nuevaPagina(browser, opciones, inicial) {
     }
   });
 
+  /* ===================== FASE 6 (eSports con dirección koa-hub.com/esports/) ===================== */
+
+  await prueba("F6-1", "/esports/ declara canonical, og:url, og:image y twitter:image en https://koa-hub.com/esports/", async () => {
+    const html = await (await fetch(ORIGIN + "/esports/")).text();
+    const meta = (attr, nombre) => (html.match(new RegExp(`<meta ${attr}="${nombre}" content="([^"]+)"`)) || [])[1];
+    const canon = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+    const r = { canon, og: meta("property", "og:url"), img: meta("property", "og:image"), tw: meta("name", "twitter:image") };
+    afirmar(r.canon === "https://koa-hub.com/esports/" && r.og === r.canon && r.img.startsWith(r.canon) && r.tw === r.img &&
+      !/esports\.koa-hub\.com/.test(html), JSON.stringify(r));
+    const ruta = new URL(r.img).pathname;
+    afirmar((await fetch(ORIGIN + ruta)).status === 200, "og:image no existe en " + ruta);
+  });
+
+  await prueba("F6-2", "robots.txt de la raíz apunta a los dos sitemaps y ambos son XML con su dirección canónica", async () => {
+    const robots = await (await fetch(ORIGIN + "/robots.txt")).text();
+    afirmar(/^Sitemap: https:\/\/koa-hub\.com\/sitemap\.xml$/m.test(robots) &&
+      /^Sitemap: https:\/\/koa-hub\.com\/esports\/sitemap\.xml$/m.test(robots), robots);
+    for (const [ruta, loc] of [["/sitemap.xml", "https://koa-hub.com/"], ["/esports/sitemap.xml", "https://koa-hub.com/esports/"]]) {
+      const r = await fetch(ORIGIN + ruta);
+      const xml = await r.text();
+      afirmar(r.status === 200 && /^<\?xml/.test(xml) && xml.includes(`<loc>${loc}</loc>`), `${ruta}: ${r.status}`);
+    }
+  });
+
+  await prueba("F6-3", "Ningún archivo publicado de la landing menciona esports.koa-hub.com ni /home/", async () => {
+    const malos = [];
+    const recorrer = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) return e.name === "vendor" || e.name === "assets" ? null : recorrer(f);
+      const t = fs.readFileSync(f, "utf8");
+      if (/esports\.koa-hub\.com|koa-hub\.com\/home/.test(t)) malos.push(path.relative(ROOT, f));
+    });
+    recorrer(ROOT);
+    afirmar(malos.length === 0, malos.join(", "));
+  });
+
   await browser.close();
 
   const ancho = Math.max(...resultados.map((r) => r.id.length));

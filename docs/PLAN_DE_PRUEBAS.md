@@ -81,3 +81,14 @@ Las pruebas de las fases 1–4 no cambian de criterio; solo se ajustaron las rut
 | F5-6 | El Worker no reclama `/tickets` ni `/api/torneos` de la raíz | Pasa |
 
 Orden de ejecución al cerrar la Fase 5: Fases 1–4 y luego Fase 5 (36/36).
+
+## Fase 6 (eSports con dirección `koa-hub.com/esports/`; robots y sitemaps)
+| ID | Prueba | Resultado 29-nov-2026 |
+|----|--------|-----------------------|
+| F6-1 | `/esports/` declara `canonical`, `og:url`, `og:image` y `twitter:image` en `https://koa-hub.com/esports/` y la imagen existe | Pasa |
+| F6-2 | `robots.txt` de la raíz apunta a `/sitemap.xml` y `/esports/sitemap.xml`; los dos son XML con su dirección canónica | Pasa |
+| F6-3 | Ningún archivo publicado de la landing menciona `esports.koa-hub.com` ni `koa-hub.com/home` | Pasa |
+
+Orden al cerrar la Fase 6: Fases 1–5 y luego Fase 6 (39/39), más `npm test` en KOA-eSPORTS (186/186).
+
+**Ojo al probar:** `npm test` de KOA-eSPORTS borra y regenera `dist/`. Si `wrangler dev` está corriendo, `/esports/` queda en 404 hasta volver a ejecutar `node scripts/build.js` y reiniciar `wrangler dev`. Corre las pruebas de eSports **antes** de levantar el servidor, o reconstruye después.
