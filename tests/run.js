@@ -4,7 +4,7 @@
  * Pruebas de la landing KOA HUB (Fase 1 + Fase 2).
  *
  * Uso (con el sitio corriendo, por ejemplo `npx wrangler dev --port 8794`):
- *   BASE_URL=http://localhost:8794/home/ NODE_PATH=$(npm root -g) node tests/run.js
+ *   BASE_URL=http://localhost:8794/ NODE_PATH=$(npm root -g) node tests/run.js
  *
  * Requiere Playwright instalado aparte (no es dependencia del proyecto para no
  * alargar el build de Workers Builds). Plan de pruebas: docs/PLAN_DE_PRUEBAS.md
@@ -15,9 +15,9 @@ const path = require("path");
 const vm = require("vm");
 const { chromium } = require("playwright");
 
-const BASE = (process.env.BASE_URL || "http://localhost:8794/home/").replace(/\/?$/, "/");
+const BASE = (process.env.BASE_URL || "http://localhost:8794/").replace(/\/?$/, "/");
 const ORIGIN = new URL(BASE).origin;
-const ROOT = path.join(__dirname, "..", "public", "home");
+const ROOT = path.join(__dirname, "..", "public");
 
 const resultados = [];
 
@@ -148,11 +148,11 @@ async function nuevaPagina(browser, opciones, inicial) {
     await contexto.close();
   });
 
-  await prueba("P7", "Enlaces externos con noopener; eSPORTS → esports.koa-hub.com; sin vercel", async () => {
+  await prueba("P7", "Enlaces externos con noopener; eSPORTS → /esports/ (mismo dominio); sin vercel", async () => {
     const { contexto, pagina } = await nuevaPagina(browser);
     const r = await pagina.evaluate(() => ({
       malos: [...document.querySelectorAll("a[target=_blank]")].filter((a) => !/noopener/.test(a.rel)).length,
-      esports: [...document.querySelectorAll("a")].filter((a) => a.href === "https://esports.koa-hub.com/").length,
+      esports: [...document.querySelectorAll("a")].filter((a) => a.getAttribute("href") === "/esports/").length,
       vercel: document.documentElement.outerHTML.includes("vercel")
     }));
     afirmar(r.malos === 0 && r.esports >= 2 && !r.vercel, JSON.stringify(r));
@@ -176,23 +176,23 @@ async function nuevaPagina(browser, opciones, inicial) {
     await contexto.close();
   });
 
-  await prueba("P12", "Rutas: /home/, css, js, logos = 200; inexistente = 404; PDFs no publicados", async () => {
+  await prueba("P12", "Rutas: /, css, js, logos = 200; inexistente = 404; PDFs no publicados", async () => {
     const pedir = async (ruta) => (await fetch(ORIGIN + ruta)).status;
     const ok = await Promise.all(
-      ["/home/", "/home/css/styles.css", "/home/js/main.js", "/home/js/i18n.js",
-        "/home/vendor/bootstrap/bootstrap-grid.min.css", "/home/assets/brand/koa-logo-blanco.png"].map(pedir)
+      ["/", "/css/styles.css", "/js/main.js", "/js/i18n.js",
+        "/vendor/bootstrap/bootstrap-grid.min.css", "/assets/brand/koa-logo-blanco.png"].map(pedir)
     );
     afirmar(ok.every((c) => c === 200), "códigos: " + ok.join(","));
-    afirmar((await pedir("/home/nope")) === 404, "404 esperado");
-    afirmar((await pedir("/home/assets/docs/koa-dex.pdf")) === 404, "PDF público");
+    afirmar((await pedir("/nope")) === 404, "404 esperado");
+    afirmar((await pedir("/assets/docs/koa-dex.pdf")) === 404, "PDF público");
   });
 
   await prueba("P13", "Encabezados de seguridad y caché", async () => {
-    const r = await fetch(ORIGIN + "/home/");
+    const r = await fetch(ORIGIN + "/");
     const h = (n) => r.headers.get(n);
     afirmar(h("x-content-type-options") === "nosniff" && h("x-frame-options") === "SAMEORIGIN" &&
       h("referrer-policy") && h("permissions-policy"), "faltan encabezados");
-    const logo = await fetch(ORIGIN + "/home/assets/brand/koa-logo-blanco.png");
+    const logo = await fetch(ORIGIN + "/assets/brand/koa-logo-blanco.png");
     afirmar(/max-age=3600/.test(logo.headers.get("cache-control") || ""), "cache de assets");
   });
 
@@ -311,7 +311,7 @@ async function nuevaPagina(browser, opciones, inicial) {
     afirmar(h.every((x) => /favicon-(32|192|512)\.png$/.test(x)), "persistencia: " + h);
     for (const f of ["32", "192", "512"]) {
       for (const v of ["", "dark-"]) {
-        const c = (await fetch(`${ORIGIN}/home/assets/brand/favicon-${v}${f}.png`)).status;
+        const c = (await fetch(`${ORIGIN}/assets/brand/favicon-${v}${f}.png`)).status;
         afirmar(c === 200, `favicon ${v}${f}: ${c}`);
       }
     }
@@ -416,8 +416,8 @@ async function nuevaPagina(browser, opciones, inicial) {
   });
 
   await prueba("F3-5", "Caché: HTML/CSS/JS se revalidan y las versiones (?v=) de CSS y JS están al día", async () => {
-    const css = await fetch(ORIGIN + "/home/css/styles.css");
-    const js = await fetch(ORIGIN + "/home/js/main.js");
+    const css = await fetch(ORIGIN + "/css/styles.css");
+    const js = await fetch(ORIGIN + "/js/main.js");
     afirmar(/must-revalidate/.test(css.headers.get("cache-control") || "") && /must-revalidate/.test(js.headers.get("cache-control") || ""), "css/js deben revalidarse");
     const html = await (await fetch(BASE)).text();
     const versiones = [...html.matchAll(/(?:styles\.css|main\.js|i18n\.js)\?v=([0-9a-z]+)/g)].map((m) => m[1]);
@@ -501,6 +501,77 @@ async function nuevaPagina(browser, opciones, inicial) {
     afirmar(b.spin - a.spin > 100, "la órbita debe girar con el scroll: " + a.spin + " → " + b.spin);
     afirmar(b.x < a.x - 150, "la cinta debe avanzar con el scroll: " + a.x + " → " + b.x);
     await contexto.close();
+  });
+
+  /* ===================== FASE 5 (dominio: raíz + /esports) ===================== */
+  /* Requiere los dos Workers juntos:
+     npx wrangler dev -c wrangler.jsonc -c ../koa-esports/wrangler.toml --port 8794 */
+
+  const sinSeguir = (ruta) => fetch(ORIGIN + ruta, { redirect: "manual" });
+
+  await prueba("F5-1", "La landing responde en la raíz (/) y /home/… redirige 301 a la raíz", async () => {
+    const raiz = await fetch(ORIGIN + "/");
+    const html = await raiz.text();
+    afirmar(raiz.status === 200 && /KOA HUB/.test(html) && /rel="canonical" href="https:\/\/koa-hub\.com\/"/.test(html), "raíz: " + raiz.status);
+    for (const [de, a] of [["/home", "/"], ["/home/", "/"], ["/home/css/styles.css", "/css/styles.css"], ["/home/#contacto", "/"]]) {
+      const r = await sinSeguir(de);
+      const destino = new URL(r.headers.get("location") || "", ORIGIN).pathname;
+      afirmar(r.status === 301 && destino === a, `${de}: ${r.status} → ${destino}`);
+    }
+  });
+
+  await prueba("F5-2", "/esports (y variantes de mayúsculas) sin barra redirige 301 a /esports/ conservando ?consulta", async () => {
+    for (const ruta of ["/esports", "/eSports", "/ESPORTS", "/eSPORTS", "/Esports"]) {
+      const r = await sinSeguir(ruta + "?x=1");
+      const u = new URL(r.headers.get("location") || "", ORIGIN);
+      afirmar(r.status === 301 && u.pathname === "/esports/" && u.search === "?x=1", `${ruta}: ${r.status} → ${u.pathname}${u.search}`);
+    }
+  });
+
+  await prueba("F5-3", "/esports/ sirve el sitio de eSports (no la landing) con sus css, js, datos y assets", async () => {
+    const r = await fetch(ORIGIN + "/esports/");
+    const html = await r.text();
+    afirmar(r.status === 200 && /id="view-home"/.test(html) && !/KOA HUB/.test(html.slice(0, 2000)), "html: " + r.status);
+    const rutas = ["/esports/css/style.css", "/esports/js/router.js", "/esports/data/players.json",
+      "/esports/assets/images/logo/koa-logo.png", "/eSports/js/main.js"];
+    const c = await Promise.all(rutas.map(async (x) => (await fetch(ORIGIN + x)).status));
+    afirmar(c.every((s) => s === 200), rutas.map((x, i) => x + "=" + c[i]).join(", "));
+    const json = await (await fetch(ORIGIN + "/esports/data/players.json")).json();
+    afirmar(Array.isArray(json) && json.length > 0, "players.json no es una lista");
+  });
+
+  await prueba("F5-4", "/esports/api/torneos llega al backend de eSports (JSON, nunca la landing)", async () => {
+    const r = await fetch(ORIGIN + "/esports/api/torneos");
+    const tipo = r.headers.get("content-type") || "";
+    afirmar([200, 503].includes(r.status) && /json/.test(tipo), `${r.status} ${tipo}`);
+  });
+
+  await prueba("F5-5", "Desde la landing, el enlace de eSPORTS abre /esports/ y el sitio carga sin errores", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    const [nueva] = await Promise.all([
+      contexto.waitForEvent("page"),
+      pagina.click('#rama-esports a[href="/esports/"], a.branch__link[href="/esports/"]')
+    ]);
+    const errores = [];
+    nueva.on("pageerror", (e) => errores.push(e.message));
+    await nueva.waitForLoadState("load");
+    await nueva.waitForTimeout(800);
+    const r = await nueva.evaluate(() => ({
+      ruta: location.pathname,
+      vista: !!document.querySelector("#view-home.is-active, #view-home:not([hidden])"),
+      css: getComputedStyle(document.body).fontFamily,
+      rotas: [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute("src")).map((i) => i.getAttribute("src"))
+    }));
+    afirmar(r.ruta === "/esports/" && r.vista && errores.length === 0 && r.rotas.length === 0, JSON.stringify({ ...r, errores }));
+    await contexto.close();
+  });
+
+  await prueba("F5-6", "El Worker no reclama /tickets ni otras rutas: no devuelve la landing ni eSports", async () => {
+    for (const ruta of ["/tickets/", "/tickets", "/api/torneos"]) {
+      const r = await fetch(ORIGIN + ruta);
+      const html = await r.text();
+      afirmar(!/KOA HUB/.test(html) && !/id="view-home"/.test(html), `${ruta}: ${r.status} sirvió una página de KOA`);
+    }
   });
 
   await browser.close();

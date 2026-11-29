@@ -3,8 +3,10 @@
 Se ejecuta con `tests/run.js` (Playwright + Chromium) contra el Worker en local:
 
 ```bash
-npx wrangler dev --port 8794 &
-BASE_URL=http://localhost:8794/home/ NODE_PATH=$(npm root -g) node tests/run.js
+# Desde la Fase 5 se levantan los dos Workers juntos (landing + eSports):
+(cd ../koa-esports && node scripts/build.js)
+npx wrangler dev -c wrangler.jsonc -c ../koa-esports/wrangler.toml --port 8794 &
+BASE_URL=http://localhost:8794/ NODE_PATH=$(npm root -g) node tests/run.js
 ```
 
 Regla del proyecto: al terminar una fase se corre primero el plan de la fase anterior (sin cambiarlo) y luego el de la fase nueva.
@@ -18,12 +20,12 @@ Regla del proyecto: al terminar una fase se corre primero el plan de la fase ant
 | P4 | Un solo `h1`; todas las imágenes con `alt` y sin rotas | Pasa |
 | P5 | El tema persiste al recargar y cambia el logo | Pasa |
 | P6 | Todas las anclas internas existen | Pasa |
-| P7 | Enlaces externos con `noopener`; eSPORTS → esports.koa-hub.com; sin `vercel` | Pasa |
+| P7 | Enlaces externos con `noopener`; eSPORTS → `/esports/` (antes esports.koa-hub.com; cambia con la Fase 5); sin `vercel` | Pasa |
 | P8 | `prefers-reduced-motion` desactiva revelado y giro | Pasa |
 | P9 | Sin JS se ve el `<noscript>` con 3 fuerzas | Pasa |
 | P10 | Lighthouse móvil | Pendiente (requiere red) |
 | P11 | Contenido ↔ KOA-dex | Parcial: ver `ANALISIS_LANDING.md` (hallazgos 1 y 2 siguen abiertos) |
-| P12 | Rutas del Worker (200/404) y PDFs no publicados | Pasa |
+| P12 | Rutas del Worker (200/404) y PDFs no publicados (desde la Fase 5, en la raíz en vez de `/home/`) | Pasa |
 | P13 | Encabezados de seguridad y caché | Pasa |
 
 ## Fase 2 (Bootstrap, idiomas, órbita, favicon)
@@ -65,3 +67,17 @@ Orden de ejecución al cerrar la Fase 4: Fases 1, 2, 3 y 4 (30/30).
 - Lighthouse / rendimiento y comprobación de que los destinos externos responden (sin red en el entorno).
 - Safari y Firefox. En particular, Safari actualiza el favicon de forma menos fiable que Chrome/Firefox.
 - Revisión de la traducción al japonés por una persona nativa.
+
+## Fase 5 (dominio: landing en `koa-hub.com/` y eSports en `koa-hub.com/esports/`)
+Las pruebas de las fases 1–4 no cambian de criterio; solo se ajustaron las rutas (`/home/…` → `/…`) y el destino del enlace de eSPORTS (P7).
+
+| ID | Prueba | Resultado 29-nov-2026 |
+|----|--------|-----------------------|
+| F5-1 | La landing responde en `/` con `canonical` `https://koa-hub.com/`; `/home`, `/home/` y `/home/…` redirigen 301 a la raíz | Pasa |
+| F5-2 | `/esports`, `/eSports`, `/ESPORTS`, `/eSPORTS`, `/Esports` sin barra → 301 a `/esports/` conservando `?consulta` | Pasa |
+| F5-3 | `/esports/` sirve el sitio de eSports (no la landing) con css, js, `players.json` y assets | Pasa |
+| F5-4 | `/esports/api/torneos` llega al backend de eSports (JSON; 503 en local sin secretos) | Pasa |
+| F5-5 | Clic en el enlace de eSPORTS de la landing abre `/esports/`; carga sin errores de JS ni imágenes rotas | Pasa |
+| F5-6 | El Worker no reclama `/tickets` ni `/api/torneos` de la raíz | Pasa |
+
+Orden de ejecución al cerrar la Fase 5: Fases 1–4 y luego Fase 5 (36/36).
