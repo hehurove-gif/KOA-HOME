@@ -1,20 +1,31 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "koa-home",
+  "main": "src/index.js",
   "compatibility_date": "2026-11-01",
-  // Worker de solo assets: sirve public/ tal cual (sin código de Worker).
-  // El sitio vive en public/home/, así que se publica en <dominio>/home/.
-  // public/_redirects envía la raíz (/) a /home/; sin eso la raíz da 404.
+  // La landing vive en la raíz (public/). koa-hub.com/ = KOA HUB.
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Solo estas rutas pasan por src/index.js; el resto son assets directos.
+    "run_worker_first": [
+      "/esports", "/esports/*",
+      "/eSports", "/eSports/*",
+      "/eSPORTS", "/eSPORTS/*",
+      "/ESPORTS", "/ESPORTS/*",
+      "/Esports", "/Esports/*"
+    ]
   },
-  // Sin "routes": la ruta koa-hub.com/home* falló en el build porque la zona
-  // koa-hub.com no se encontró en la cuenta/token de Workers Builds.
-  // Cuando la zona esté en esta cuenta, agrégala desde el dashboard
-  // (Worker > Settings > Domains & Routes) o restaura:
-  // "routes": [{ "pattern": "koa-hub.com/home*", "zone_name": "koa-hub.com" }],
+  // koa-hub.com/esports/ = el Worker koa-esports (repo hehurove-gif/KOA-eSPORTS),
+  // llamado internamente; no hace falta exponerlo en otro dominio.
+  "services": [
+    { "binding": "ESPORTS", "service": "koa-esports" }
+  ],
+  // Rutas: se agregan cuando la zona koa-hub.com esté en esta cuenta de
+  // Cloudflare (ver docs/DOMINIO.md). Mientras tanto se prueba en workers.dev.
+  // "routes": [{ "pattern": "koa-hub.com/*", "zone_name": "koa-hub.com" }],
   "workers_dev": true,
   "observability": { "enabled": true }
 }

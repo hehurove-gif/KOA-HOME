@@ -1,3 +1,5 @@
-# La landing vive en /home/ (ver wrangler.jsonc). Sin esto, la raíz del Worker
-# (https://koa-home.<cuenta>.workers.dev/) devuelve 404 porque no hay public/index.html.
-/ /home/ 302
+# La landing vive en la raíz de koa-hub.com. La dirección anterior (/home/)
+# redirige de forma permanente para no romper enlaces ya compartidos.
+/home /  301
+/home/ /  301
+/home/* /:splat 301
