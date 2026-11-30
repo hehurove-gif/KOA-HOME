@@ -2550,3 +2550,87 @@ a {
     --enter-y: 1.5rem;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Recorrido de la esfera con el scroll (escritorio, sin movimiento reducido)
+   iniciarRecorridoOrbita() en js/main.js mueve .orbit a .orb-stage y la
+   coloca con --orb-x / --orb-y (centro, px del viewport) y --orb-s (escala).
+   Capas: la esfera queda ENCIMA de los fondos de las secciones y DEBAJO de
+   sus contenedores (z-index 1), así nunca tapa texto ni enlaces.
+   -------------------------------------------------------------------------- */
+
+.has-orb-stage .site-main > section > .container,
+.has-orb-stage .marquee {
+  position: relative;
+  z-index: 1;
+}
+
+.orb-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb-stage .orbit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--orb-base, 24rem);
+  transform:
+    translate3d(calc(var(--orb-x, 50vw) - 50%), calc(var(--orb-y, 50vh) - 50%), 0)
+    scale(var(--orb-s, 1));
+  will-change: transform;
+}
+
+/* Etiquetas: visibles cuando la esfera se posa; se apagan cuando asoma grande. */
+.orb-stage .orbit__tag-wrap {
+  opacity: var(--orb-tags, 1);
+}
+
+/* Las etiquetas conservan su tamaño legible aunque la esfera se achique. */
+.orb-stage .orbit__tag {
+  scale: max(1, calc(1 / var(--orb-s, 1)));
+}
+
+/* Rama de la sección activa: arriba (la alinea el JS) y resaltada. */
+.orbit__tag {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.orbit[data-orb-rama="1"] .orbit__orbit--1 .orbit__tag,
+.orbit[data-orb-rama="2"] .orbit__orbit--2 .orbit__tag,
+.orbit[data-orb-rama="3"] .orbit__orbit--3 .orbit__tag {
+  border-color: var(--tag-dot);
+  background: var(--tag-dot);
+  color: #fff;
+  box-shadow: 0 0 1.2rem var(--tag-dot);
+}
+
+.orbit[data-orb-rama="1"] .orbit__orbit--1 .orbit__tag::before,
+.orbit[data-orb-rama="2"] .orbit__orbit--2 .orbit__tag::before,
+.orbit[data-orb-rama="3"] .orbit__orbit--3 .orbit__tag::before {
+  background: #fff;
+  box-shadow: none;
+}
+
+/* Huecos donde se posa la esfera (los crea el JS; vacíos y sin contenido). */
+.orb-slot {
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.orb-slot--hero {
+  width: min(100%, 24rem);
+}
+
+.orb-slot--branch {
+  width: min(100%, 18rem);
+  margin-top: 2rem;
+}
+
+.orb-slot--contact {
+  width: min(100%, 16rem);
+  margin-top: 2.5rem;
+}

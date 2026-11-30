@@ -538,6 +538,9 @@ function iniciarEntrada() {
   });
 }
 
+/** Ajuste opcional del giro de la órbita (lo define iniciarRecorridoOrbita). */
+let ajusteGiro = null;
+
 /**
  * Hace girar las etiquetas de las ramas alrededor del núcleo y rueda la
  * esfera. El giro sigue al scroll: cada píxel que se baja o se sube suma o
@@ -569,9 +572,12 @@ function iniciarOrbita() {
   let puntero = false;
 
   function pintar() {
+    const giro = deriva + giroScroll;
+    // El recorrido con el scroll (iniciarRecorridoOrbita) puede alinear la rama
+    // de la sección activa arriba de la esfera.
     orbita.style.setProperty(
       "--orbit-spin",
-      (deriva + giroScroll).toFixed(2) + "deg"
+      (ajusteGiro ? ajusteGiro(giro) : giro).toFixed(2) + "deg"
     );
   }
 
@@ -656,6 +662,285 @@ function iniciarOrbita() {
 }
 
 /**
+ * Recorrido de la esfera con el scroll (escritorio, sin movimiento reducido).
+ *
+ * La órbita del hero pasa a una capa fija detrás del contenido (encima de los
+ * fondos de las secciones y debajo de sus contenedores) y viaja entre
+ * «paradas» mientras se baja:
+ *   hero → asoma grande por la derecha (Ecosistema) → asoma por la izquierda
+ *   (Fuerzas) → se posa en la columna de cada fuerza (eSPORTS, SPORTS, WELLNESS)
+ *   con su rama arriba y resaltada → asoma desde abajo (Filosofía) → se posa
+ *   junto a «KOA es tu casa» (Contacto).
+ * Las paradas se calculan con la maqueta real en cada cuadro (huecos vacíos
+ * de la página), así que no tapa texto ni depende del idioma o del alto de cada
+ * sección. Al subir hace el camino de regreso. En móvil y con movimiento
+ * reducido la esfera se queda quieta en el hero, como antes.
+ */
+function iniciarRecorridoOrbita() {
+  const orbita = document.querySelector(".hero__visual .orbit");
+  const visual = orbita && orbita.parentElement;
+
+  if (!orbita || !window.requestAnimationFrame) {
+    return;
+  }
+
+  const escritorio = window.matchMedia("(min-width: 992px)");
+  const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Ángulo de cada rama en la órbita (orbit__orbit--1/2/3 en el CSS).
+  const ANGULO_RAMA = [0, 120, 240];
+
+  let escenario = null;
+  let hueco = null;
+  let paradas = [];
+  let base = 1;
+  let actual = null;
+  let cuadro = 0;
+  let alineacion = { peso: 0, angulo: 0 };
+
+  const suave = (t) => t * t * (3 - 2 * t);
+  const mezclar = (a, b, t) => a + (b - a) * t;
+
+  function crearHueco(clase) {
+    const div = document.createElement("div");
+    div.className = "orb-slot " + clase;
+    div.setAttribute("aria-hidden", "true");
+    return div;
+  }
+
+  /* Destinos: devuelven {x, y, s, tags} en píxeles del viewport. */
+  function enHueco(el, rama) {
+    return function () {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width / base, tags: 1, rama: rama };
+    };
+  }
+
+  function asomar(lado, el, escala) {
+    return function () {
+      const r = el.getBoundingClientRect();
+      const ancho = document.documentElement.clientWidth;
+      const d = base * escala;
+      const x = lado === "der" ? ancho - d * 0.2 : lado === "izq" ? d * 0.2 : ancho / 2;
+      const y = lado === "abajo" ? r.bottom - d * 0.12 : r.top + r.height / 2;
+      return { x: x, y: y, s: escala, tags: 0, rama: 0 };
+    };
+  }
+
+  function construir() {
+    const docTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+    const alto = () => window.innerHeight;
+    const lista = [];
+    const agregar = (seccion, destino, desde, hasta) =>
+      seccion && lista.push({ destino: destino, desde: desde, hasta: hasta });
+
+    const hero = document.getElementById("inicio");
+    agregar(hero, enHueco(hueco, 0),
+      () => -Infinity,
+      () => docTop(hero) + hero.offsetHeight * 0.15);
+
+    const eco = document.querySelector("#ecosistema .pillars");
+    const ecoSec = document.getElementById("ecosistema");
+    agregar(eco, eco && asomar("der", eco, 1.5),
+      () => docTop(ecoSec) - alto() * 0.35,
+      () => docTop(ecoSec) + ecoSec.offsetHeight - alto() * 0.7);
+
+    const fuerzas = document.getElementById("fuerzas-lista");
+    const fuerzasSec = document.getElementById("fuerzas");
+    agregar(fuerzas, fuerzas && asomar("izq", fuerzas, 1.5),
+      () => docTop(fuerzasSec) - alto() * 0.2,
+      () => docTop(fuerzasSec) + fuerzasSec.offsetHeight - alto() * 0.75);
+
+    document.querySelectorAll(".branch").forEach(function (rama, i) {
+      const aside = rama.querySelector(".branch__aside");
+      if (!aside) return;
+      let h = aside.querySelector(".orb-slot");
+      if (!h) {
+        h = crearHueco("orb-slot--branch");
+        aside.appendChild(h);
+      }
+      agregar(rama, enHueco(h, i + 1),
+        () => docTop(rama) - alto() * 0.45,
+        () => docTop(rama) + rama.offsetHeight - alto() * 0.75);
+    });
+
+    const filo = document.getElementById("filosofia");
+    agregar(filo, filo && asomar("abajo", filo, 1.7),
+      () => docTop(filo) - alto() * 0.15,
+      () => docTop(filo) + filo.offsetHeight - alto() * 0.85);
+
+    const contacto = document.querySelector("#contacto .contact__intro");
+    if (contacto) {
+      let h = contacto.querySelector(".orb-slot");
+      if (!h) {
+        h = crearHueco("orb-slot--contact");
+        contacto.appendChild(h);
+      }
+      agregar(contacto, enHueco(h, 0),
+        () => docTop(contacto) - alto() * 0.55,
+        () => Infinity);
+    }
+
+    paradas = lista;
+  }
+
+  /* Para viajar entre dos paradas sin cruzar textos, la esfera sale de la
+     pantalla a medio camino: por la izquierda o la derecha si las dos paradas
+     están de ese lado, o por abajo si cambia de lado. Devuelve el punto de
+     control de una curva cuadrática cuyo punto medio queda fuera de la vista. */
+  function desvio(a, b) {
+    const ancho = document.documentElement.clientWidth;
+    const alto = window.innerHeight;
+    const r = (base * (a.s + b.s)) / 4 + 24;
+    const mitad = ancho / 2;
+    let m;
+    if (a.x < mitad && b.x < mitad) {
+      m = { x: -r, y: (a.y + b.y) / 2 };
+    } else if (a.x > mitad && b.x > mitad) {
+      m = { x: ancho + r, y: (a.y + b.y) / 2 };
+    } else {
+      m = { x: (a.x + b.x) / 2, y: alto + r * 2 };
+    }
+    return { x: 2 * m.x - (a.x + b.x) / 2, y: 2 * m.y - (a.y + b.y) / 2 };
+  }
+
+  /* Destino según el scroll: parada fija o mezcla entre dos paradas. */
+  function destino() {
+    const y = window.scrollY;
+    for (let i = 0; i < paradas.length; i++) {
+      const p = paradas[i];
+      const fin = p.hasta();
+      if (y <= fin) {
+        if (i === 0 || y >= p.desde()) return p.destino();
+        const prev = paradas[i - 1];
+        const ini = prev.hasta();
+        const t = suave(Math.min(1, Math.max(0, (y - ini) / Math.max(1, p.desde() - ini))));
+        const a = prev.destino();
+        const b = p.destino();
+        const c = desvio(a, b);
+        const u = 1 - t;
+        return {
+          x: u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+          y: u * u * a.y + 2 * u * t * c.y + t * t * b.y,
+          s: mezclar(a.s, b.s, t),
+          tags: mezclar(a.tags, b.tags, t),
+          rama: t < 0.5 ? a.rama : b.rama,
+          peso: (a.rama ? 1 - t : 0) + (b.rama ? t : 0)
+        };
+      }
+    }
+    return paradas[paradas.length - 1].destino();
+  }
+
+  function pintar() {
+    const meta = destino();
+    if (meta.peso === undefined) meta.peso = meta.rama ? 1 : 0;
+
+    if (!actual) {
+      actual = Object.assign({}, meta);
+    } else {
+      const k = 0.2;
+      actual.x = mezclar(actual.x, meta.x, k);
+      actual.y = mezclar(actual.y, meta.y, k);
+      actual.s = mezclar(actual.s, meta.s, k);
+      actual.tags = mezclar(actual.tags, meta.tags, k);
+      actual.peso = mezclar(actual.peso, meta.peso, 0.12);
+      actual.rama = meta.rama;
+    }
+
+    escenario.style.setProperty("--orb-x", actual.x.toFixed(1) + "px");
+    escenario.style.setProperty("--orb-y", actual.y.toFixed(1) + "px");
+    escenario.style.setProperty("--orb-s", actual.s.toFixed(4));
+    escenario.style.setProperty("--orb-tags", actual.tags.toFixed(3));
+
+    if (actual.rama) {
+      alineacion.angulo = ANGULO_RAMA[actual.rama - 1];
+      orbita.setAttribute("data-orb-rama", String(actual.rama));
+    } else {
+      orbita.removeAttribute("data-orb-rama");
+    }
+    alineacion.peso = actual.peso;
+
+    const quieto =
+      Math.abs(actual.x - meta.x) < 0.3 && Math.abs(actual.y - meta.y) < 0.3 &&
+      Math.abs(actual.s - meta.s) < 0.001 && Math.abs(actual.peso - meta.peso) < 0.002;
+    cuadro = quieto ? 0 : window.requestAnimationFrame(pintar);
+  }
+
+  function pedirCuadro() {
+    if (escenario && !cuadro) cuadro = window.requestAnimationFrame(pintar);
+  }
+
+  /* Gira la órbita para que la rama activa quede arriba (giro = -ángulo). */
+  function alinear(giro) {
+    if (alineacion.peso < 0.001) return giro;
+    const objetivo = -alineacion.angulo;
+    const cercano = objetivo + Math.round((giro - objetivo) / 360) * 360;
+    return mezclar(giro, cercano, alineacion.peso);
+  }
+
+  function activar() {
+    if (escenario) return;
+    base = orbita.getBoundingClientRect().width || 384;
+    hueco = crearHueco("orb-slot--hero");
+    visual.insertBefore(hueco, orbita);
+    escenario = document.createElement("div");
+    escenario.className = "orb-stage";
+    escenario.setAttribute("aria-hidden", "true");
+    escenario.style.setProperty("--orb-base", base + "px");
+    escenario.appendChild(orbita);
+    document.body.appendChild(escenario);
+    document.documentElement.classList.add("has-orb-stage");
+    ajusteGiro = alinear;
+    actual = null;
+    construir();
+    pedirCuadro();
+  }
+
+  function desactivar() {
+    if (!escenario) return;
+    window.cancelAnimationFrame(cuadro);
+    cuadro = 0;
+    visual.insertBefore(orbita, hueco);
+    hueco.remove();
+    escenario.remove();
+    document.querySelectorAll(".orb-slot").forEach((h) => h.remove());
+    escenario = null;
+    paradas = [];
+    ajusteGiro = null;
+    orbita.removeAttribute("data-orb-rama");
+    document.documentElement.classList.remove("has-orb-stage");
+  }
+
+  function evaluar() {
+    if (escritorio.matches && !movimientoReducido.matches) {
+      activar();
+    } else {
+      desactivar();
+    }
+  }
+
+  window.addEventListener("scroll", pedirCuadro, { passive: true });
+  window.addEventListener("resize", function () {
+    if (escenario) {
+      base = document.querySelector(".orb-slot--hero").getBoundingClientRect().width || base;
+      escenario.style.setProperty("--orb-base", base + "px");
+    }
+    pedirCuadro();
+  });
+  [escritorio, movimientoReducido].forEach(function (m) {
+    if (m.addEventListener) m.addEventListener("change", evaluar);
+  });
+  // Las tarjetas de las fuerzas, las fuentes y los textos traducidos cambian
+  // alturas: se vuelve a pintar cuando cambia el tamaño del contenido.
+  if (window.ResizeObserver) {
+    new ResizeObserver(pedirCuadro).observe(document.getElementById("contenido") || document.body);
+  }
+  window.addEventListener("load", pedirCuadro);
+
+  evaluar();
+}
+
+/**
  * La cinta de palabras avanza con el scroll: al bajar corre hacia la izquierda
  * y al subir regresa, con un poco de inercia. Avanza solo con el scroll, también con
  * movimiento reducido. Sin JS queda con la animación CSS.
@@ -724,6 +1009,7 @@ function iniciar() {
   iniciarTema();
   iniciarEntrada();
   iniciarOrbita();
+  iniciarRecorridoOrbita();
   iniciarCinta();
   actualizarAnio();
 }
