@@ -9,7 +9,7 @@
  * - Tarjetas de las fuerzas, revelado, paralaje y órbita ligada al scroll.
  *
  * Rutas previstas, aún no publicadas: /sports/, /wellness/.
- * KOA eSPORTS vive en /esports/ (mismo dominio) y KOA XHOCK en /tickets/.
+ * KOA eSPORTS vive en /esports/ (mismo dominio). KOA XHOCK (/tickets/) se retiró el 29-nov-2026.
  */
 
 const IDIOMAS = ["es", "en", "ja"];

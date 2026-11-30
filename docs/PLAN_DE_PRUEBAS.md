@@ -5,7 +5,8 @@ Se ejecuta con `tests/run.js` (Playwright + Chromium) contra el Worker en local:
 ```bash
 # Desde la Fase 5 se levantan los dos Workers juntos (landing + eSports):
 (cd ../koa-esports && node scripts/build.js)
-npx wrangler dev -c wrangler.jsonc -c ../koa-esports/wrangler.toml --port 8794 &
+(cd ../koa-esports && npx --prefix ../koa-home wrangler dev --port 8795 &)   # eSports (genera dist/ solo)
+npx wrangler dev --port 8794 &                                             # landing; el binding ESPORTS se conecta solo
 BASE_URL=http://localhost:8794/ NODE_PATH=$(npm root -g) node tests/run.js
 ```
 
@@ -92,3 +93,11 @@ Orden de ejecución al cerrar la Fase 5: Fases 1–4 y luego Fase 5 (36/36).
 Orden al cerrar la Fase 6: Fases 1–5 y luego Fase 6 (39/39), más `npm test` en KOA-eSPORTS (186/186).
 
 **Ojo al probar:** `npm test` de KOA-eSPORTS borra y regenera `dist/`. Si `wrangler dev` está corriendo, `/esports/` queda en 404 hasta volver a ejecutar `node scripts/build.js` y reiniciar `wrangler dev`. Corre las pruebas de eSports **antes** de levantar el servidor, o reconstruye después.
+
+## Fase 7 (XHOCK retirado de la landing)
+| ID | Prueba | Resultado 29-nov-2026 |
+|----|--------|-----------------------|
+| F7-1 | `index.html`, `main.js` e `i18n.js` no enlazan ni mencionan XHOCK ni `/tickets` (fuera de comentarios); `sitio-xhock.png` ya no se publica | Pasa |
+| F7-2 | En la página (es, en, ja) no hay enlaces a `/tickets`, ni el texto XHOCK, ni listas vacías en el pie | Pasa |
+
+Desde la Fase 7 los dos Workers se levantan en procesos separados (ver arriba): `wrangler dev -c … -c …` ejecuta el `[build]` de eSports desde la carpeta equivocada.

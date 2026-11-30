@@ -610,6 +610,33 @@ async function nuevaPagina(browser, opciones, inicial) {
     afirmar(malos.length === 0, malos.join(", "));
   });
 
+  /* ===================== FASE 7 (XHOCK retirado de la landing) ===================== */
+
+  await prueba("F7-1", "La landing ya no enlaza ni menciona XHOCK ni /tickets (HTML, JS, diccionario es/en/ja)", async () => {
+    const malos = [];
+    for (const f of ["index.html", "js/main.js", "js/i18n.js"]) {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/<!--[\s\S]*?-->/g, "");
+      if (/tickets|xhock/i.test(t)) malos.push(f);
+    }
+    afirmar(malos.length === 0, malos.join(", "));
+    afirmar((await fetch(ORIGIN + "/assets/brand/sitio-xhock.png")).status === 404, "sitio-xhock.png sigue publicado");
+  });
+
+  await prueba("F7-2", "En la página (es, en, ja) no hay enlaces a /tickets ni listas vacías en el pie", async () => {
+    for (const idioma of ["es", "en", "ja"]) {
+      const { contexto, pagina } = await nuevaPagina(browser);
+      await pagina.evaluate((l) => { try { localStorage.setItem("koa-lang", l); } catch (e) {} }, idioma);
+      await pagina.reload({ waitUntil: "load" });
+      const r = await pagina.evaluate(() => ({
+        tickets: [...document.querySelectorAll("a[href]")].filter((a) => /tickets/i.test(a.getAttribute("href"))).length,
+        texto: /xhock/i.test(document.body.innerText),
+        vacias: [...document.querySelectorAll(".footer ul")].filter((u) => !u.children.length).length
+      }));
+      afirmar(r.tickets === 0 && !r.texto && r.vacias === 0, idioma + ": " + JSON.stringify(r));
+      await contexto.close();
+    }
+  });
+
   await browser.close();
 
   const ancho = Math.max(...resultados.map((r) => r.id.length));
