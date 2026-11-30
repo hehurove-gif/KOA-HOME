@@ -23,9 +23,9 @@
   "services": [
     { "binding": "ESPORTS", "service": "koa-esports" }
   ],
-  // Rutas: se agregan cuando la zona koa-hub.com esté en esta cuenta de
-  // Cloudflare (ver docs/DOMINIO.md). Mientras tanto se prueba en workers.dev.
-  // "routes": [{ "pattern": "koa-hub.com/*", "zone_name": "koa-hub.com" }],
+  // Dominio: Custom Domain koa-hub.com, en la misma cuenta que la zona
+  // (ver docs/DOMINIO.md). Se puede agregar desde el panel o descomentando:
+  // "routes": [{ "pattern": "koa-hub.com", "custom_domain": true }],
   "workers_dev": true,
   "observability": { "enabled": true }
 }
