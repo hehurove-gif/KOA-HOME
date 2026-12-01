@@ -2603,16 +2603,31 @@ a {
 .orbit[data-orb-rama="2"] .orbit__orbit--2 .orbit__tag,
 .orbit[data-orb-rama="3"] .orbit__orbit--3 .orbit__tag {
   border-color: var(--tag-dot);
-  background: var(--tag-dot);
-  color: #fff;
-  box-shadow: 0 0 1.2rem var(--tag-dot);
+  background: color-mix(in srgb, var(--tag-dot) 26%, var(--bg));
+  color: var(--text-strong);
+  box-shadow: 0 0 1.2rem -0.1rem var(--tag-dot);
 }
 
-.orbit[data-orb-rama="1"] .orbit__orbit--1 .orbit__tag::before,
-.orbit[data-orb-rama="2"] .orbit__orbit--2 .orbit__tag::before,
-.orbit[data-orb-rama="3"] .orbit__orbit--3 .orbit__tag::before {
-  background: #fff;
-  box-shadow: none;
+/* Al posarse en una fuerza: el anillo medio toma el color de esa rama y las
+   otras dos ramas se atenúan. */
+.orbit[data-orb-rama="1"] { --rama-color: var(--accent-esports); }
+.orbit[data-orb-rama="2"] { --rama-color: var(--accent-sports); }
+.orbit[data-orb-rama="3"] { --rama-color: var(--accent-wellness); }
+
+.orbit__ring--2,
+.orbit__tag-wrap {
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, opacity 0.4s ease;
+}
+
+.orbit[data-orb-rama] .orbit__ring--2 {
+  border-color: var(--rama-color);
+  box-shadow: 0 0 1.4rem -0.2rem var(--rama-color), inset 0 0 1.4rem -0.4rem var(--rama-color);
+}
+
+.orbit[data-orb-rama="1"] .orbit__orbit:not(.orbit__orbit--1) .orbit__tag-wrap,
+.orbit[data-orb-rama="2"] .orbit__orbit:not(.orbit__orbit--2) .orbit__tag-wrap,
+.orbit[data-orb-rama="3"] .orbit__orbit:not(.orbit__orbit--3) .orbit__tag-wrap {
+  opacity: calc(var(--orb-tags, 1) * 0.4);
 }
 
 /* Huecos donde se posa la esfera (los crea el JS; vacíos y sin contenido). */

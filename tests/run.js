@@ -637,6 +637,177 @@ async function nuevaPagina(browser, opciones, inicial) {
     }
   });
 
+  /* ===================== FASE 8 (recorrido de la esfera con el scroll) ===================== */
+
+  const esperarOrbe = (pagina) => pagina.waitForTimeout(1400);
+  const irA = async (pagina, js, arg) => { await pagina.evaluate(js, arg); await esperarOrbe(pagina); };
+  const estadoOrbe = (pagina) => pagina.evaluate(() => {
+    const o = document.querySelector(".orbit");
+    const r = o.getBoundingClientRect();
+    const core = o.querySelector(".orbit__core").getBoundingClientRect();
+    const caja = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width }; };
+    return {
+      enEscenario: !!o.closest(".orb-stage"),
+      x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width,
+      core: { x: core.left + core.width / 2, y: core.top + core.height / 2, w: core.width },
+      rama: o.getAttribute("data-orb-rama"),
+      ancho: document.documentElement.clientWidth, alto: innerHeight,
+      hero: caja(document.querySelector(".orb-slot--hero")),
+      contacto: caja(document.querySelector(".orb-slot--contact")),
+      ramas: [...document.querySelectorAll(".orb-slot--branch")].map(caja)
+    };
+  });
+  const cerca = (a, b, tol) => Math.abs(a.x - b.x) <= tol && Math.abs(a.y - b.y) <= tol && Math.abs(a.w - b.w) <= tol;
+
+  await prueba("F8-1", "Escritorio: la esfera pasa a la capa fija y arranca exactamente en su lugar del hero", async () => {
+    const { contexto, pagina, errores } = await nuevaPagina(browser);
+    const e = await estadoOrbe(pagina);
+    afirmar(e.enEscenario && e.hero && cerca(e, e.hero, 3), JSON.stringify({ orbe: [e.x, e.y, e.w], hueco: e.hero }));
+    const capas = await pagina.evaluate(() => [getComputedStyle(document.querySelector(".orb-stage")).position,
+      getComputedStyle(document.querySelector(".orb-stage")).pointerEvents]);
+    afirmar(capas[0] === "fixed" && capas[1] === "none" && errores.length === 0, capas.join(",") + " " + errores.join(";"));
+    await contexto.close();
+  });
+
+  await prueba("F8-2", "Asoma por la derecha en Ecosistema y por la izquierda en Fuerzas, detrás de las tarjetas", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    await irA(pagina, () => { const r = document.querySelector("#ecosistema .pillars").getBoundingClientRect(); scrollTo(0, r.top + scrollY + r.height / 2 - innerHeight / 2); });
+    let e = await estadoOrbe(pagina);
+    afirmar(e.x > e.ancho * 0.85 && e.w > 450, "ecosistema: " + JSON.stringify([e.x, e.w]));
+    const tapa = await pagina.evaluate(() => { const c = document.querySelector(".pillar--wellness").getBoundingClientRect();
+      const el = document.elementFromPoint(c.right - 20, c.top + c.height / 2); return !!(el && el.closest(".pillar")); });
+    afirmar(tapa, "la tarjeta WELLNESS no queda encima de la esfera");
+    await irA(pagina, () => { const r = document.getElementById("fuerzas-lista").getBoundingClientRect(); scrollTo(0, r.top + scrollY + r.height / 2 - innerHeight / 2); });
+    e = await estadoOrbe(pagina);
+    afirmar(e.x < e.ancho * 0.15 && e.w > 450, "fuerzas: " + JSON.stringify([e.x, e.w]));
+    await contexto.close();
+  });
+
+  await prueba("F8-3", "En cada fuerza se posa en su columna, con su rama arriba, resaltada y las otras atenuadas", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    const ids = ["detalle-esports", "detalle-sports", "detalle-wellness"];
+    for (let i = 0; i < 3; i++) {
+      await irA(pagina, (id) => { const r = document.getElementById(id).getBoundingClientRect(); scrollTo(0, r.top + scrollY - 150); }, ids[i]);
+      await pagina.evaluate((id) => { const r = document.getElementById(id).getBoundingClientRect(); scrollTo(0, r.top + scrollY - 150); }, ids[i]);
+      await esperarOrbe(pagina);
+      const e = await estadoOrbe(pagina);
+      afirmar(e.rama === String(i + 1) && e.ramas[i] && cerca(e, e.ramas[i], 4), ids[i] + ": " + JSON.stringify({ rama: e.rama, orbe: [e.x, e.y, e.w], hueco: e.ramas[i] }));
+      const t = await pagina.evaluate((n) => {
+        const o = document.querySelector(".orbit");
+        const core = o.querySelector(".orbit__core").getBoundingClientRect();
+        const tags = [1, 2, 3].map((k) => o.querySelector(".orbit__orbit--" + k + " .orbit__tag"));
+        const activo = tags[n].getBoundingClientRect();
+        const op = (el) => +getComputedStyle(el.parentElement).opacity;
+        return {
+          arriba: activo.top + activo.height / 2 < core.top,
+          centrado: Math.abs(activo.left + activo.width / 2 - (core.left + core.width / 2)) < core.width * 0.2,
+          borde: getComputedStyle(tags[n]).borderTopColor,
+          punto: getComputedStyle(tags[n], "::before").backgroundColor,
+          opActivo: op(tags[n]),
+          opOtras: tags.filter((_, k) => k !== n).map(op),
+          letra: parseFloat(getComputedStyle(tags[n]).fontSize) * tags[n].getBoundingClientRect().height / tags[n].offsetHeight
+        };
+      }, i);
+      afirmar(t.arriba && t.centrado && t.borde === t.punto && t.opActivo > 0.95 && t.opOtras.every((v) => v < 0.6) && t.letra >= 9,
+        ids[i] + ": " + JSON.stringify(t));
+    }
+    await contexto.close();
+  });
+
+  await prueba("F8-4", "Termina junto a «KOA es tu casa» y al volver arriba regresa al hero sin rama activa", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    await irA(pagina, () => scrollTo(0, document.getElementById("contacto").getBoundingClientRect().top + scrollY - 100));
+    let e = await estadoOrbe(pagina);
+    afirmar(e.contacto && cerca(e, e.contacto, 4) && !e.rama, "contacto: " + JSON.stringify({ orbe: [e.x, e.y, e.w], hueco: e.contacto, rama: e.rama }));
+    await irA(pagina, () => scrollTo(0, 0));
+    e = await estadoOrbe(pagina);
+    afirmar(cerca(e, e.hero, 3) && !e.rama, "regreso: " + JSON.stringify({ orbe: [e.x, e.y, e.w], hueco: e.hero }));
+    await contexto.close();
+  });
+
+  await prueba("F8-5", "Recorriendo toda la página nunca tapa enlaces, botones ni títulos (siempre debajo del contenido)", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    const alto = await pagina.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    const malos = [];
+    for (let y = 0; y <= alto; y += 450) {
+      await pagina.evaluate((v) => scrollTo(0, v), y);
+      await pagina.waitForTimeout(250);
+      const m = await pagina.evaluate(() => {
+        const fuera = [];
+        document.querySelectorAll("main a, main button, main h2, main h3").forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width < 2 || r.bottom < 80 || r.top > innerHeight - 2) return;
+          const x = r.left + r.width / 2, yy = Math.max(r.top, 80) + Math.min(r.height, innerHeight - Math.max(r.top, 80)) / 2;
+          const arriba = document.elementFromPoint(x, yy);
+          if (arriba && arriba.closest(".orb-stage")) fuera.push(el.tagName + ":" + (el.textContent || "").trim().slice(0, 24));
+        });
+        return fuera;
+      });
+      m.forEach((t) => malos.push(y + " " + t));
+    }
+    afirmar(malos.length === 0, malos.slice(0, 6).join(" | "));
+    await contexto.close();
+  });
+
+  await prueba("F8-6", "Al viajar entre paradas, el núcleo no se detiene sobre títulos (sale de la pantalla)", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    const alto = await pagina.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    const malos = [];
+    for (let y = 0; y <= alto; y += 160) {
+      await pagina.evaluate((v) => scrollTo(0, v), y);
+      await pagina.waitForTimeout(700);
+      const m = await pagina.evaluate(() => {
+        const c = document.querySelector(".orbit__core").getBoundingClientRect();
+        const rad = c.width / 2, cx = c.left + rad, cy = c.top + rad;
+        /* Cuenta solo si el título está en pantalla, el núcleo lo toca y, al
+           ocultar el título, lo que queda detrás en ese punto es la esfera
+           (si una tarjeta la tapa, no se ve y no cuenta). */
+        return [...document.querySelectorAll(".section__title, .philosophy__title, .contact__title, .branch__name, .cta__title")]
+          .filter((t) => {
+            const r = t.getBoundingClientRect();
+            if (!r.width || r.bottom < 80 || r.top > innerHeight) return false;
+            const px = Math.min(Math.max(cx, r.left), r.right), py = Math.min(Math.max(cy, r.top, 80), r.bottom, innerHeight - 1);
+            if ((px - cx) ** 2 + (py - cy) ** 2 > rad * rad * 0.5) return false;
+            t.style.visibility = "hidden";
+            const atras = document.elementFromPoint(px, py);
+            t.style.visibility = "";
+            return !!(atras && atras.closest(".orb-stage"));
+          })
+          .map((t) => t.textContent.trim().slice(0, 20));
+      });
+      m.forEach((t) => malos.push(y + " " + t));
+    }
+    afirmar(malos.length === 0, malos.slice(0, 6).join(" | "));
+    await contexto.close();
+  });
+
+  await prueba("F8-7", "Móvil (390 px) y movimiento reducido: la esfera se queda quieta en el hero, sin capa ni huecos", async () => {
+    for (const [nombre, op] of [["móvil", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }],
+      ["reducido", { reducedMotion: "reduce" }]]) {
+      const { contexto, pagina } = await nuevaPagina(browser, op);
+      await pagina.evaluate(() => scrollTo(0, document.getElementById("detalle-sports").getBoundingClientRect().top + scrollY));
+      await pagina.waitForTimeout(500);
+      const r = await pagina.evaluate(() => ({
+        capa: !!document.querySelector(".orb-stage"), huecos: document.querySelectorAll(".orb-slot").length,
+        enHero: !!document.querySelector(".hero__visual > .orbit"), rama: document.querySelector(".orbit").getAttribute("data-orb-rama")
+      }));
+      afirmar(!r.capa && r.huecos === 0 && r.enHero && !r.rama, nombre + ": " + JSON.stringify(r));
+      await contexto.close();
+    }
+  });
+
+  await prueba("F8-8", "Al pasar de escritorio a ventana angosta la esfera vuelve al hero (y regresa al ampliar)", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    await pagina.setViewportSize({ width: 800, height: 900 });
+    await pagina.waitForTimeout(300);
+    const angosta = await pagina.evaluate(() => [!!document.querySelector(".orb-stage"), !!document.querySelector(".hero__visual > .orbit")]);
+    await pagina.setViewportSize({ width: 1440, height: 900 });
+    await pagina.waitForTimeout(1400);
+    const e = await estadoOrbe(pagina);
+    afirmar(!angosta[0] && angosta[1] && e.enEscenario && cerca(e, e.hero, 3), JSON.stringify({ angosta, orbe: [e.x, e.y, e.w], hueco: e.hero }));
+    await contexto.close();
+  });
+
   await browser.close();
 
   const ancho = Math.max(...resultados.map((r) => r.id.length));

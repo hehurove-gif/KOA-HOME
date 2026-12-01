@@ -101,3 +101,19 @@ Orden al cerrar la Fase 6: Fases 1–5 y luego Fase 6 (39/39), más `npm test` e
 | F7-2 | En la página (es, en, ja) no hay enlaces a `/tickets`, ni el texto XHOCK, ni listas vacías en el pie | Pasa |
 
 Desde la Fase 7 los dos Workers se levantan en procesos separados (ver arriba): `wrangler dev -c … -c …` ejecuta el `[build]` de eSports desde la carpeta equivocada.
+
+## Fase 8 (recorrido de la esfera KOA con el scroll)
+Solo en escritorio (≥ 992 px) y sin «reducir movimiento». La esfera vive en una capa fija encima de los fondos y debajo de los contenedores.
+
+| ID | Prueba | Resultado 30-nov-2026 |
+|----|--------|-----------------------|
+| F8-1 | La esfera pasa a la capa fija (`position: fixed`, sin eventos de puntero) y arranca exactamente sobre su hueco del hero (±3 px) | Pasa |
+| F8-2 | Asoma grande por la derecha en Ecosistema y por la izquierda en Fuerzas; la tarjeta WELLNESS queda encima de ella | Pasa |
+| F8-3 | En eSPORTS, SPORTS y WELLNESS se posa en la columna izquierda (±4 px), su rama queda arriba y centrada, resaltada con su color, las otras dos atenuadas y la etiqueta legible (≥ 9 px) | Pasa |
+| F8-4 | Termina junto a «KOA es tu casa»; al volver arriba regresa al hero sin rama activa | Pasa |
+| F8-5 | Recorriendo toda la página nunca queda encima de enlaces, botones ni títulos | Pasa |
+| F8-6 | Mientras viaja entre paradas, el núcleo no se ve detrás de ningún título (sale de la pantalla o lo tapa una tarjeta) | Pasa |
+| F8-7 | En móvil (390 px) y con movimiento reducido se queda quieta en el hero, sin capa ni huecos | Pasa |
+| F8-8 | Al angostar la ventana vuelve al hero y al ampliarla regresa a la capa en su lugar | Pasa |
+
+Orden al cerrar la Fase 8: Fases 1–7 y luego Fase 8 (49/49).
