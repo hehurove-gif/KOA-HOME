@@ -2649,3 +2649,84 @@ a {
   width: min(100%, 16rem);
   margin-top: 2.5rem;
 }
+
+
+/* --------------------------------------------------------------------------
+   Pie: conectores a los demás sitios de KOA (eSPORTS, SPORTS, WELLNESS)
+   -------------------------------------------------------------------------- */
+
+.footer__ecosystem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.footer__site {
+  --site-accent: var(--koa-red);
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.55rem 0.75rem 0.55rem 0.55rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--site-accent);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.footer__site--esports { --site-accent: var(--accent-esports); }
+.footer__site--sports { --site-accent: var(--accent-sports); }
+.footer__site--wellness { --site-accent: var(--accent-wellness); }
+
+.footer__site:hover,
+.footer__site:focus-visible {
+  background: var(--surface-soft);
+  border-color: var(--site-accent);
+  transform: translateX(3px);
+}
+
+.footer__site-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.footer__site-hint {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.footer__site-arrow {
+  flex-shrink: 0;
+  color: var(--site-accent);
+  font-size: 1rem;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+
+.footer__site:hover .footer__site-arrow,
+.footer__site:focus-visible .footer__site-arrow {
+  transform: translate(2px, -2px);
+}
+
+.footer__site[href^="#"]:hover .footer__site-arrow,
+.footer__site[href^="#"]:focus-visible .footer__site-arrow {
+  transform: translateY(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer__site,
+  .footer__site-arrow {
+    transition: none;
+  }
+  .footer__site:hover,
+  .footer__site:focus-visible,
+  .footer__site:hover .footer__site-arrow,
+  .footer__site:focus-visible .footer__site-arrow {
+    transform: none;
+  }
+}

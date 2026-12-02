@@ -8,7 +8,7 @@
  * - Tema claro/oscuro, con favicon y logotipos que siguen al tema.
  * - Tarjetas de las fuerzas, revelado, paralaje y órbita ligada al scroll.
  *
- * Rutas previstas, aún no publicadas: /sports/, /wellness/.
+ * Ruta prevista, aún no publicada: /sports/. KOA WELLNESS vive en /wellness/ (mismo dominio).
  * KOA eSPORTS vive en /esports/ (mismo dominio). KOA XHOCK (/tickets/) se retiró el 29-nov-2026.
  */
 
@@ -82,7 +82,12 @@ const RAMAS = [
     nombre: "KOA WELLNESS",
     descripcion: "unit.wellness.desc",
     frase: { texto: "Become More of You.", clave: null, idioma: "en" },
-    etiquetas: ["tag.wellbeing", "tag.presence", "tag.transformation"]
+    etiquetas: ["tag.wellbeing", "tag.presence", "tag.transformation"],
+    enlaceExterno: {
+      texto: "link.wellness",
+      aria: "link.wellness.aria",
+      url: "/wellness/"
+    }
   }
 ];
 

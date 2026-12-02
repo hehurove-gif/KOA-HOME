@@ -33,6 +33,8 @@ function cargarDiccionario() {
 }
 
 async function prueba(id, nombre, fn) {
+  /* SOLO=F3-1,F9-2 repite únicamente esas pruebas (para depurar). Sin SOLO corre todas. */
+  if (process.env.SOLO && !process.env.SOLO.split(",").includes(id)) return;
   try {
     const detalle = await fn();
     resultados.push({ id, nombre, ok: true, detalle: detalle || "" });
@@ -543,7 +545,8 @@ async function nuevaPagina(browser, opciones, inicial) {
   await prueba("F5-4", "/esports/api/torneos llega al backend de eSports (JSON, nunca la landing)", async () => {
     const r = await fetch(ORIGIN + "/esports/api/torneos");
     const tipo = r.headers.get("content-type") || "";
-    afirmar([200, 503].includes(r.status) && /json/.test(tipo), `${r.status} ${tipo}`);
+    /* 200 con red; 503 sin credenciales; 502 con credenciales pero sin salida a Start.gg (entornos sin red). */
+    afirmar([200, 502, 503].includes(r.status) && /json/.test(tipo), `${r.status} ${tipo}`);
   });
 
   await prueba("F5-5", "Desde la landing, el enlace de eSPORTS abre /esports/ y el sitio carga sin errores", async () => {
@@ -806,6 +809,92 @@ async function nuevaPagina(browser, opciones, inicial) {
     const e = await estadoOrbe(pagina);
     afirmar(!angosta[0] && angosta[1] && e.enEscenario && cerca(e, e.hero, 3), JSON.stringify({ angosta, orbe: [e.x, e.y, e.w], hueco: e.hero }));
     await contexto.close();
+  });
+
+  /* ---------------- Fase 9: conectores del pie ---------------- */
+
+  const enIdioma = async (pagina, idioma) => {
+    await pagina.evaluate((l) => { try { localStorage.setItem("koa-lang", l); } catch (e) {} }, idioma);
+    await pagina.reload({ waitUntil: "load" });
+    await pagina.waitForTimeout(250);
+  };
+
+  await prueba("F9-1", "El pie enlaza las tres fuerzas: eSPORTS → /esports/, SPORTS → su sección, WELLNESS → /wellness/", async () => {
+    const { contexto, pagina, errores } = await nuevaPagina(browser);
+    const r = await pagina.evaluate(() => [...document.querySelectorAll(".footer__site")].map((a) => ({
+      sitio: a.dataset.site, href: a.getAttribute("href"), nombre: a.querySelector(".footer__unit").textContent.trim(),
+      pista: a.querySelector(".footer__site-hint").textContent.trim(), flecha: a.querySelector(".footer__site-arrow").getAttribute("aria-hidden"),
+      destinoExiste: a.getAttribute("href").startsWith("#") ? !!document.querySelector(a.getAttribute("href")) : null
+    })));
+    afirmar(r.length === 3, "se esperaban 3 enlaces: " + r.length);
+    const por = Object.fromEntries(r.map((x) => [x.sitio, x]));
+    afirmar(por.esports.href === "/esports/" && por.wellness.href === "/wellness/" && por.sports.href === "#detalle-sports" && por.sports.destinoExiste, JSON.stringify(r));
+    afirmar(r.every((x) => x.pista.length > 8 && x.flecha === "true" && /^KOA /.test(x.nombre)), "nombre/pista/flecha: " + JSON.stringify(r));
+    afirmar(errores.length === 0, "errores de JS: " + errores.join("; "));
+    await contexto.close();
+  });
+
+  await prueba("F9-2", "Clic en eSPORTS del pie abre /esports/ en la misma pestaña, con el sitio de eSports", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    await Promise.all([pagina.waitForURL(/\/esports\/$/), pagina.click(".footer__site--esports")]);
+    const estado = await pagina.evaluate(() => ({ titulo: document.title, imgRotas: [...document.images].filter((i) => i.getAttribute("src") && i.complete && !i.naturalWidth).length }));
+    afirmar(/esports/i.test(estado.titulo) && estado.imgRotas === 0, JSON.stringify(estado));
+    await contexto.close();
+  });
+
+  await prueba("F9-3", "Clic en SPORTS del pie lleva a su sección de la misma página (sin recargar)", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    await pagina.click(".footer__site--sports");
+    await pagina.waitForTimeout(900);
+    const r = await pagina.evaluate(() => ({ hash: location.hash, top: Math.round(document.querySelector("#detalle-sports").getBoundingClientRect().top), y: scrollY }));
+    afirmar(r.hash === "#detalle-sports" && r.y > 500 && r.top < 400, JSON.stringify(r));
+    await contexto.close();
+  });
+
+  await prueba("F9-4", "Las descripciones del pie están traducidas (es, en, ja) y sin desbordes a 1440 y 390 px", async () => {
+    const vistos = new Set();
+    for (const idioma of ["es", "en", "ja"]) {
+      for (const ancho of [1440, 390]) {
+        const { contexto, pagina } = await nuevaPagina(browser, { viewport: { width: ancho, height: 900 } });
+        await enIdioma(pagina, idioma);
+        const r = await pagina.evaluate(() => ({
+          pistas: [...document.querySelectorAll(".footer__site-hint")].map((e) => e.textContent.trim()),
+          desborde: document.documentElement.scrollWidth > document.documentElement.clientWidth
+        }));
+        afirmar(!r.desborde, `${idioma}/${ancho}: desborde horizontal`);
+        afirmar(r.pistas.every((t) => t && !/^site\./.test(t)), `${idioma}: clave sin traducir ${JSON.stringify(r.pistas)}`);
+        if (ancho === 1440) vistos.add(r.pistas.join("|"));
+        await contexto.close();
+      }
+    }
+    afirmar(vistos.size === 3, "los tres idiomas deben diferir");
+  });
+
+  await prueba("F9-5", "Con teclado el foco es visible en los conectores del pie y respeta «reducir movimiento»", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    await pagina.focus(".footer__site--wellness");
+    const normal = await pagina.evaluate(() => { const c = getComputedStyle(document.querySelector(".footer__site--wellness")); return { transform: c.transform, fondo: c.backgroundColor }; });
+    afirmar(normal.transform !== "none", "sin cambio visible al enfocar: " + JSON.stringify(normal));
+    await contexto.close();
+    const rm = await nuevaPagina(browser, { reducedMotion: "reduce" });
+    await rm.pagina.focus(".footer__site--wellness");
+    const quieto = await rm.pagina.evaluate(() => getComputedStyle(document.querySelector(".footer__site--wellness")).transform);
+    afirmar(quieto === "none", "con movimiento reducido no debe desplazarse: " + quieto);
+    await rm.contexto.close();
+  });
+
+  await prueba("F9-6", "WELLNESS tiene enlace a /wellness/ en su tarjeta y en su rama (rel seguro, traducido)", async () => {
+    for (const idioma of ["es", "en", "ja"]) {
+      const { contexto, pagina } = await nuevaPagina(browser);
+      await enIdioma(pagina, idioma);
+      const r = await pagina.evaluate(() => [".unit-card__external[href='/wellness/']", ".branch__link[href='/wellness/']"].map((sel) => {
+        const a = document.querySelector(sel);
+        return a && { rel: a.rel, target: a.target, aria: a.getAttribute("aria-label"), texto: a.innerText.trim() };
+      }));
+      afirmar(r.every((x) => x && /noopener/.test(x.rel) && x.target === "_blank" && x.aria && x.texto), idioma + ": " + JSON.stringify(r));
+      afirmar(r.every((x) => !/^link\./.test(x.texto) && !/^link\./.test(x.aria)), idioma + ": clave sin traducir");
+      await contexto.close();
+    }
   });
 
   await browser.close();

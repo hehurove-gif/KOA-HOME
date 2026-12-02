@@ -424,6 +424,11 @@
                 <blockquote class="branch__quote" data-i18n="q.we">
                   “No necesitas convertirte en alguien más. Necesitas ser más de ti.”
                 </blockquote>
+
+                <a class="branch__link" href="/wellness/" target="_blank" rel="noopener noreferrer" aria-label="Visitar el sitio de WELLNESS (se abre en una pestaña nueva)" data-i18n-attr="aria-label:link.wellness.aria">
+                  <span data-i18n="link.wellness">Visitar el sitio de WELLNESS</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
               </div>
             </div>
           </article>
@@ -610,16 +615,28 @@
 
         <nav class="footer__nav col-12 col-md-4 col-lg-3" aria-label="Fuerzas y disciplinas de KOA" data-i18n-attr="aria-label:footer.forces.aria">
           <h3 class="footer__heading" data-i18n="footer.forces.h">Fuerzas y disciplinas</h3>
-          <ul class="footer__list">
+          <ul class="footer__list footer__ecosystem">
             <li>
-              <span class="footer__branch"><span class="social-tile social-tile--logo" aria-hidden="true"><img src="assets/brand/sitio-esports-oscuro.png" alt="" width="28" height="11" loading="lazy"></span><span class="footer__unit">KOA eSPORTS</span></span>
+              <a class="footer__site footer__site--esports" href="/esports/" data-site="esports">
+                <span class="social-tile social-tile--logo" aria-hidden="true"><img src="assets/brand/sitio-esports-oscuro.png" alt="" width="28" height="11" loading="lazy"></span>
+                <span class="footer__site-text"><span class="footer__unit">KOA eSPORTS</span><span class="footer__site-hint" data-i18n="site.esports.hint">Torneos, jugadores y comunidad</span></span>
+                <span class="footer__site-arrow" aria-hidden="true">↗</span>
+              </a>
             </li>
             <li>
-              <span class="footer__branch"><span class="social-tile social-tile--sports" aria-hidden="true"><img src="assets/brand/koa-logo-negro-transparente.png" alt="" width="24" height="11" loading="lazy"></span><span class="footer__unit">KOA SPORTS</span></span>
-              <!-- Pendiente: KOA Fútbol (disciplina de KOA SPORTS). -->
+              <a class="footer__site footer__site--sports" href="#detalle-sports" data-site="sports">
+                <span class="social-tile social-tile--sports" aria-hidden="true"><img src="assets/brand/koa-logo-negro-transparente.png" alt="" width="24" height="11" loading="lazy"></span>
+                <span class="footer__site-text"><span class="footer__unit">KOA SPORTS</span><span class="footer__site-hint" data-i18n="site.sports.hint">Conócelo aquí · sitio próximamente</span></span>
+                <span class="footer__site-arrow" aria-hidden="true">↓</span>
+              </a>
+              <!-- Pendiente: KOA Fútbol (disciplina de KOA SPORTS). Cuando exista /sports/, cambiar el href y la flecha a ↗. -->
             </li>
             <li>
-              <span class="footer__branch"><span class="social-tile social-tile--wellness" aria-hidden="true"><img src="assets/brand/koa-logo-negro-transparente.png" alt="" width="24" height="11" loading="lazy"></span><span class="footer__unit">KOA WELLNESS</span></span>
+              <a class="footer__site footer__site--wellness" href="/wellness/" data-site="wellness">
+                <span class="social-tile social-tile--wellness" aria-hidden="true"><img src="assets/brand/koa-logo-negro-transparente.png" alt="" width="24" height="11" loading="lazy"></span>
+                <span class="footer__site-text"><span class="footer__unit">KOA WELLNESS</span><span class="footer__site-hint" data-i18n="site.wellness.hint">Experiencias y estados de transformación</span></span>
+                <span class="footer__site-arrow" aria-hidden="true">↗</span>
+              </a>
             </li>
           </ul>
         </nav>

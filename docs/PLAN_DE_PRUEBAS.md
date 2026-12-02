@@ -117,3 +117,20 @@ Solo en escritorio (≥ 992 px) y sin «reducir movimiento». La esfera vive en 
 | F8-8 | Al angostar la ventana vuelve al hero y al ampliarla regresa a la capa en su lugar | Pasa |
 
 Orden al cerrar la Fase 8: Fases 1–7 y luego Fase 8 (49/49).
+
+## Fase 9 (conectores del pie: cada fuerza enlaza a su página)
+Pie «Fuerzas y disciplinas»: eSPORTS → `/esports/`, WELLNESS → `/wellness/`, SPORTS → su sección (`#detalle-sports`) mientras no exista su sitio. WELLNESS también enlaza desde su tarjeta y su rama. Para repetir solo algunas pruebas: `SOLO=F9-1,F9-2 … node tests/run.js`.
+
+| ID | Prueba | Resultado 1-dic-2026 |
+|----|--------|----------------------|
+| F9-1 | Tres enlaces en el pie con href correcto, nombre, descripción y flecha oculta a lectores de pantalla; el ancla de SPORTS existe | Pasa |
+| F9-2 | Clic en eSPORTS del pie abre `/esports/` en la misma pestaña, con imágenes cargadas | Pasa |
+| F9-3 | Clic en SPORTS lleva a su sección sin recargar | Pasa |
+| F9-4 | Descripciones traducidas en es/en/ja, distintas entre sí, sin desborde horizontal a 1440 y 390 px | Pasa |
+| F9-5 | El foco con teclado se ve y con «reducir movimiento» no hay desplazamiento | Pasa |
+| F9-6 | WELLNESS: enlace en tarjeta y rama con `rel` seguro y traducido | Pasa |
+
+Ajustes de pruebas previas por esta fase: F3-1 sigue exigiendo que no existan las tarjetas viejas `.footer__sites` (la lista nueva usa `.footer__ecosystem`); F5-4 acepta también 502 cuando el Worker de eSports tiene credenciales de Start.gg pero el entorno no tiene salida a internet.
+Nota: `/wellness/` no se puede probar en local (lo atiende el Worker `koa-wellness` por ruta de la zona); solo se verifica el enlace.
+
+Orden al cerrar la Fase 9: Fases 1–8 (49/49) y luego Fase 9 (6/6): 55/55.
