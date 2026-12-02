@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Pruebas de la landing KOA HUB (Fase 1 + Fase 2).
+ * Pruebas de la landing KOA HUB (Fases 1 a 11).
  *
  * Uso (con el sitio corriendo, por ejemplo `npx wrangler dev --port 8794`):
  *   BASE_URL=http://localhost:8794/ NODE_PATH=$(npm root -g) node tests/run.js
@@ -995,6 +995,142 @@ async function nuevaPagina(browser, opciones, inicial) {
         afirmar(r.every((x) => x.ok && x.vis), `${tema}/${ancho}: ${JSON.stringify(r)}`);
         await contexto.close();
       }
+    }
+  });
+
+  /* ---------------- Fase 11: esqueletos de carga ---------------- */
+  const SECCIONES_SKEL = ["inicio", "ecosistema", "fuerzas", "fuerzas-detalle", "filosofia", "explora", "contacto"];
+
+  async function conMainLento(contexto, ms) {
+    await contexto.route("**/js/main.js*", (r) => setTimeout(() => r.continue().catch(() => {}), ms));
+  }
+
+  await prueba("F11-1", "Con JS y mientras carga: esqueleto en las 7 secciones y el pie, aria-hidden, main con aria-busy", async () => {
+    const contexto = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await conMainLento(contexto, 2500);
+    const pagina = await contexto.newPage();
+    await pagina.goto(BASE, { waitUntil: "commit" });
+    await pagina.waitForSelector(".skel", { state: "attached" });
+    await pagina.waitForTimeout(600);
+    const r = await pagina.evaluate((ids) => ({
+      activo: document.documentElement.classList.contains("skel-on"),
+      busy: document.getElementById("contenido").getAttribute("aria-busy"),
+      secciones: ids.map((id) => { const e = document.querySelector("#" + id + " > .skel"); return !!e && e.getAttribute("aria-hidden") === "true" && getComputedStyle(e).visibility === "visible"; }),
+      pie: !!document.querySelector("footer .skel[aria-hidden='true']"),
+      pointer: getComputedStyle(document.querySelector(".skel")).pointerEvents,
+    }), SECCIONES_SKEL);
+    afirmar(r.activo && r.busy === "true", JSON.stringify(r));
+    afirmar(r.secciones.every(Boolean) && r.pie, JSON.stringify(r));
+    afirmar(r.pointer === "none", "el esqueleto no debe capturar clics");
+    await contexto.close();
+  });
+
+  await prueba("F11-2", "Al terminar de cargar se quitan los esqueletos, desaparece aria-busy y las tarjetas generadas están", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    await pagina.goto(BASE, { waitUntil: "load" });
+    await pagina.waitForTimeout(500);
+    const r = await pagina.evaluate(() => ({
+      activo: document.documentElement.classList.contains("skel-on"),
+      busy: document.getElementById("contenido").hasAttribute("aria-busy"),
+      visibles: [...document.querySelectorAll(".skel")].filter((e) => getComputedStyle(e).visibility !== "hidden").length,
+      tarjetas: document.querySelectorAll("#fuerzas-lista .unit-card").length,
+    }));
+    afirmar(!r.activo && !r.busy && r.visibles === 0 && r.tarjetas === 3, JSON.stringify(r));
+    await contexto.close();
+  });
+
+  await prueba("F11-3", "Sin JavaScript el contenido queda visible y no hay esqueletos", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser, { javaScriptEnabled: false });
+    await pagina.goto(BASE, { waitUntil: "load" });
+    const r = await pagina.evaluate(() => ({
+      visibles: [...document.querySelectorAll(".skel")].filter((e) => getComputedStyle(e).visibility !== "hidden" || getComputedStyle(e).opacity !== "0").length,
+      busy: document.getElementById("contenido").hasAttribute("aria-busy"),
+      titulo: document.querySelector("#inicio-titulo").getBoundingClientRect().height > 0,
+    }));
+    afirmar(r.visibles === 0 && !r.busy && r.titulo, JSON.stringify(r));
+    await contexto.close();
+  });
+
+  await prueba("F11-4", "Tope de seguridad: si main.js nunca llega, los esqueletos se quitan solos a los ~4 s", async () => {
+    const contexto = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await conMainLento(contexto, 9000);
+    const pagina = await contexto.newPage();
+    await pagina.goto(BASE, { waitUntil: "commit" });
+    await pagina.waitForTimeout(1500);
+    afirmar(await pagina.evaluate(() => document.documentElement.classList.contains("skel-on")), "debería seguir activo a 1.5 s");
+    await pagina.waitForTimeout(3300);
+    const r = await pagina.evaluate(() => ({ activo: document.documentElement.classList.contains("skel-on"), busy: document.getElementById("contenido").hasAttribute("aria-busy") }));
+    afirmar(!r.activo && !r.busy, "a ~4.8 s ya debía haberse quitado " + JSON.stringify(r));
+    await contexto.close();
+  });
+
+  await prueba("F11-5", "prefers-reduced-motion: bloque estático, sin animación de brillo", async () => {
+    const contexto = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await conMainLento(contexto, 2000);
+    const pagina = await contexto.newPage();
+    await pagina.goto(BASE, { waitUntil: "commit" });
+    await pagina.waitForSelector(".skel", { state: "attached" });
+    await pagina.waitForTimeout(500);
+    const r = await pagina.evaluate(() => { const e = getComputedStyle(document.querySelector(".skel"), "::after"); return { anim: e.animationName, disp: e.display, vis: getComputedStyle(document.querySelector(".skel")).visibility }; });
+    afirmar(r.vis === "visible" && (r.anim === "none" || r.disp === "none"), JSON.stringify(r));
+    await contexto.close();
+    const c2 = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
+    await conMainLento(c2, 2000);
+    const p2 = await c2.newPage();
+    await p2.goto(BASE, { waitUntil: "commit" });
+    await p2.waitForSelector(".skel", { state: "attached" });
+    await p2.waitForTimeout(400);
+    const a = await p2.evaluate(() => getComputedStyle(document.querySelector(".skel"), "::after").animationName);
+    afirmar(a === "skel-barrido", "con movimiento normal debe animar con skel-barrido: " + a);
+    await c2.close();
+  });
+
+  await prueba("F11-6", "La capa cubre exactamente su sección y quitarla no mueve nada (CLS 0, 1440/390, oscuro y claro)", async () => {
+    for (const tema of ["dark", "light"]) {
+      for (const ancho of [1440, 390]) {
+        const { contexto, pagina } = await nuevaPagina(browser, { viewport: { width: ancho, height: 900 } }, { "koa-theme": tema });
+        await pagina.goto(BASE, { waitUntil: "load" });
+        await pagina.waitForTimeout(800);
+        /* Con el esqueleto reactivado a mano, sus cajas deben coincidir con las de la sección. */
+        const r = await pagina.evaluate((ids) => {
+          document.documentElement.classList.add("skel-on");
+          const antes = document.documentElement.scrollHeight;
+          const cajas = ids.map((id) => { const s = document.getElementById(id).getBoundingClientRect(); const k = document.querySelector("#" + id + " > .skel").getBoundingClientRect(); return Math.abs(s.height - k.height) <= 2 && Math.abs(s.top - k.top) <= 2; });
+          const desborde = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+          document.documentElement.classList.remove("skel-on");
+          return { cajas, igual: antes === document.documentElement.scrollHeight, desborde };
+        }, SECCIONES_SKEL);
+        afirmar(r.cajas.every(Boolean) && r.igual && !r.desborde, `${tema}/${ancho}: ${JSON.stringify(r)}`);
+        await contexto.close();
+      }
+    }
+    /* CLS real durante la carga con el esqueleto activo (excluye cambios de las tarjetas ocultas bajo la capa). */
+    const contexto = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await contexto.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    const pagina = await contexto.newPage();
+    await pagina.goto(BASE, { waitUntil: "load" });
+    await pagina.waitForTimeout(1500);
+    const cls = await pagina.evaluate(() => window.__cls);
+    afirmar(cls < 0.1, "CLS durante la carga: " + cls);
+    await contexto.close();
+    return "CLS carga=" + cls.toFixed(4);
+  });
+
+  await prueba("F11-7", "Cada esqueleto usa la paleta del sitio (tokens) en oscuro y en claro, y el contenido bajo la capa sigue accesible", async () => {
+    for (const tema of ["dark", "light"]) {
+      const contexto = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await contexto.addInitScript((t) => localStorage.setItem("koa-theme", t), tema);
+      await conMainLento(contexto, 1500);
+      const pagina = await contexto.newPage();
+      await pagina.goto(BASE, { waitUntil: "commit" });
+      await pagina.waitForSelector(".skel .sk", { state: "attached" });
+      await pagina.waitForTimeout(400);
+      const r = await pagina.evaluate(() => {
+        const v = (n) => { const d = document.createElement("i"); d.style.background = "var(" + n + ")"; document.body.appendChild(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; };
+        return { bloque: getComputedStyle(document.querySelector("#inicio .sk")).backgroundColor, soft: v("--surface-soft"), fondo: getComputedStyle(document.querySelector("#inicio > .skel")).backgroundColor, bg: v("--bg"), h1: document.getElementById("inicio-titulo").textContent.trim() };
+      });
+      afirmar(r.bloque === r.soft && r.fondo === r.bg && r.h1.includes("KOA"), tema + " " + JSON.stringify(r));
+      await contexto.close();
     }
   });
 

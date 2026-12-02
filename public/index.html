@@ -35,9 +35,23 @@
       }
     })();
   </script>
+  <script>
+    /* Esqueletos de carga: solo se activan con JS; sin JS el contenido queda a la vista. */
+    (function () {
+      var raiz = document.documentElement;
+      raiz.classList.add("skel-on");
+      window.koaSkelListo = function () {
+        if (!raiz.classList.contains("skel-on")) { return; }
+        raiz.classList.remove("skel-on");
+        var main = document.getElementById("contenido");
+        if (main) { main.removeAttribute("aria-busy"); }
+      };
+      setTimeout(window.koaSkelListo, 4000); /* tope de seguridad */
+    })();
+  </script>
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap-grid.min.css">
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap-utilities.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=20261201a">
+  <link rel="stylesheet" href="css/styles.css?v=20261202a">
 </head>
 <body>
 
@@ -112,8 +126,10 @@
   </header>
 
   <main id="contenido" class="site-main">
+    <script>if (document.documentElement.classList.contains("skel-on")) { document.getElementById("contenido").setAttribute("aria-busy", "true"); }</script>
 
-    <section class="hero" id="inicio" aria-labelledby="inicio-titulo">
+    <section data-skel class="hero" id="inicio" aria-labelledby="inicio-titulo">
+      <div class="skel skel--hero" aria-hidden="true"><div class="container skel__in"><div class="row align-items-center g-5"><div class="col-lg-7"><i class="sk sk--pill"></i><i class="sk sk--h1"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i><div class="skel__row"><i class="sk sk--btn"></i><i class="sk sk--btn"></i></div></div><div class="col-lg-5 skel__orb"><i class="sk sk--circle"></i></div></div></div></div>
       <div class="container">
         <div class="hero__grid row align-items-center g-5">
           <div class="hero__content col-lg-7">
@@ -185,7 +201,8 @@
       </div>
     </div>
 
-    <section class="section section--ecosystem" id="ecosistema" aria-labelledby="ecosistema-titulo">
+    <section data-skel class="section section--ecosystem" id="ecosistema" aria-labelledby="ecosistema-titulo">
+      <div class="skel skel--band" aria-hidden="true"><div class="container skel__in"><div class="row align-items-end gy-4 skel__head"><div class="col-lg-7"><i class="sk sk--pill"></i><i class="sk sk--title"></i></div><div class="col-lg-5"><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="row row-cols-1 row-cols-md-3 g-3"><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div></div></div></div>
       <div class="container">
         <div class="section__head row align-items-end gy-4">
           <div class="section__heading col-lg-7">
@@ -226,7 +243,8 @@
       </div>
     </section>
 
-    <section class="section section--units" id="fuerzas" aria-labelledby="fuerzas-titulo">
+    <section data-skel class="section section--units" id="fuerzas" aria-labelledby="fuerzas-titulo">
+      <div class="skel " aria-hidden="true"><div class="container skel__in"><div class="row align-items-end gy-4 skel__head"><div class="col-lg-7"><i class="sk sk--pill"></i><i class="sk sk--title"></i></div><div class="col-lg-5"><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="row row-cols-1 row-cols-lg-3 g-3"><div class="col"><div class="sk sk--card sk--tall"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card sk--tall"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card sk--tall"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div></div></div></div>
       <div class="container">
         <div class="section__head row align-items-end gy-4">
           <div class="section__heading col-lg-7">
@@ -288,7 +306,8 @@
       </div>
     </section>
 
-    <section class="section section--branches" id="fuerzas-detalle" aria-labelledby="fuerzas-detalle-titulo">
+    <section data-skel class="section section--branches" id="fuerzas-detalle" aria-labelledby="fuerzas-detalle-titulo">
+      <div class="skel " aria-hidden="true"><div class="container skel__in"><div class="row align-items-end gy-4 skel__head"><div class="col-lg-7"><i class="sk sk--pill"></i><i class="sk sk--title"></i></div><div class="col-lg-5"><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="row gy-4 gx-lg-5 skel__branch"><div class="col-lg-4"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line sk--w60"></i></div><div class="col-lg-8"><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i><div class="sk sk--img"></div></div></div><div class="row gy-4 gx-lg-5 skel__branch"><div class="col-lg-4"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line sk--w60"></i></div><div class="col-lg-8"><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i><div class="sk sk--img"></div></div></div><div class="row gy-4 gx-lg-5 skel__branch"><div class="col-lg-4"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line sk--w60"></i></div><div class="col-lg-8"><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i><div class="sk sk--img"></div></div></div></div></div>
       <div class="container">
         <div class="section__head row align-items-end gy-4">
           <div class="section__heading col-lg-7">
@@ -462,7 +481,8 @@
       </div>
     </section>
 
-    <section class="philosophy" id="filosofia" aria-labelledby="filosofia-titulo">
+    <section data-skel class="philosophy" id="filosofia" aria-labelledby="filosofia-titulo">
+      <div class="skel skel--phil" aria-hidden="true"><div class="container skel__in"><div class="row align-items-end gy-4 skel__head"><div class="col-lg-7"><i class="sk sk--pill"></i><i class="sk sk--title"></i></div><div class="col-lg-5"><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3"><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div></div></div></div>
       <div class="container">
         <div class="philosophy__head row align-items-end gy-4">
           <div class="section__heading col-lg-7">
@@ -517,7 +537,8 @@
       </div>
     </section>
 
-    <section class="section section--cta" id="explora" aria-labelledby="explora-titulo">
+    <section data-skel class="section section--cta" id="explora" aria-labelledby="explora-titulo">
+      <div class="skel " aria-hidden="true"><div class="container skel__in"><div class="sk sk--card sk--cta"><i class="sk sk--pill"></i><i class="sk sk--title"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i><i class="sk sk--btn"></i></div></div></div>
       <div class="container">
         <div class="cta">
           <p class="eyebrow">
@@ -531,7 +552,8 @@
       </div>
     </section>
 
-    <section class="section section--contact" id="contacto" aria-labelledby="contacto-titulo">
+    <section data-skel class="section section--contact" id="contacto" aria-labelledby="contacto-titulo">
+      <div class="skel skel--band" aria-hidden="true"><div class="container skel__in"><div class="row align-items-start gy-5"><div class="col-lg-5"><i class="sk sk--pill"></i><i class="sk sk--title"></i><i class="sk sk--line"></i></div><div class="col-lg-7"><i class="sk sk--channel"></i><i class="sk sk--channel"></i><i class="sk sk--channel"></i></div></div></div></div>
       <div class="container">
         <div class="contact row align-items-start gy-5">
           <div class="contact__intro col-lg-5">
@@ -595,7 +617,8 @@
 
   </main>
 
-  <footer class="site-footer">
+  <footer data-skel class="site-footer">
+      <div class="skel skel--foot" aria-hidden="true"><div class="container skel__in"><div class="row gy-5"><div class="col-12 col-lg-4"><i class="sk sk--logo"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div><div class="col-6 col-lg-4"><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line"></i></div><div class="col-6 col-lg-4"><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line"></i></div></div></div></div>
     <div class="container">
       <div class="footer__grid row gy-5">
         <div class="footer__brand col-12 col-lg-4">
@@ -691,7 +714,7 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=20261201a" defer></script>
-  <script src="js/main.js?v=20261201a" defer></script>
+  <script src="js/i18n.js?v=20261202a" defer></script>
+  <script src="js/main.js?v=20261202a" defer></script>
 </body>
 </html>

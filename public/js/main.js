@@ -1067,6 +1067,25 @@ function iniciar() {
   iniciarCinta();
   iniciarMenuSitios();
   actualizarAnio();
+  iniciarEsqueletos();
+}
+
+/**
+ * Quita los esqueletos de carga cuando la página terminó de cargar (DOM, estilos,
+ * fuentes e imágenes). La función y el tope de 4 s viven en el script del <head>.
+ */
+function iniciarEsqueletos() {
+  function listo() {
+    if (typeof window.koaSkelListo === "function") {
+      window.koaSkelListo();
+    }
+  }
+
+  if (document.readyState === "complete") {
+    listo();
+  } else {
+    window.addEventListener("load", listo, { once: true });
+  }
 }
 
 iniciar();

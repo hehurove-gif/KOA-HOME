@@ -147,3 +147,18 @@ Botón «Sitios» en la barra superior con menú accesible (`aria-expanded`, `ar
 | F10-5 | Enlaces clicables (`elementFromPoint`) en tema oscuro y claro, 1440 y 390 px | Pasa |
 
 Orden al cerrar la Fase 10: Fases 1–9 y luego Fase 10: 60/60.
+
+## Fase 11 (esqueletos de carga)
+Capas `.skel` (CSS puro, `aria-hidden`) dentro de hero, ecosistema, fuerzas, fuerzas a fondo, filosofía, explora, contacto y pie. Solo existen con JS (`html.skel-on` lo pone un script del `<head>`); `main` lleva `aria-busy` mientras carga. Se quitan en `load` o a los 4 s. Brillo: un solo barrido con `transform`; con «reducir movimiento» queda estático. Son capas absolutas sobre la sección (CLS 0). Repetir solo estas: `SOLO=F11-1,…,F11-7 … node tests/run.js`.
+
+| ID | Prueba | Resultado 2-dic-2026 |
+|----|--------|----------------------|
+| F11-1 | Cargando: esqueleto en las 7 secciones y el pie, `aria-hidden`, `aria-busy` en main, sin capturar clics | Pasa |
+| F11-2 | Tras `load`: sin esqueletos ni `aria-busy`; tarjetas generadas presentes | Pasa |
+| F11-3 | Sin JavaScript: contenido visible y sin esqueletos | Pasa |
+| F11-4 | Tope de seguridad: sin main.js, se quitan a ~4 s | Pasa |
+| F11-5 | `prefers-reduced-motion`: sin animación; con movimiento normal anima | Pasa |
+| F11-6 | La capa coincide con su sección (±2 px de borde), quitarla no cambia la altura, sin desborde (1440/390, oscuro/claro); CLS de carga 0.0007 | Pasa |
+| F11-7 | Colores = tokens del sitio (`--surface-soft`, `--bg`) en oscuro y claro | Pasa |
+
+Orden al cerrar la Fase 11: Fases 1–10 y luego Fase 11: 67 pruebas, 60 pasan. Las 7 que fallan (F5-3, F5-4, F5-5, F6-1, F6-2, F9-2, F10-3) dependen de `/esports/`, que devuelve 503 en local porque no existe el Service Binding del Worker de eSports; fallan igual sin los cambios de esta fase (verificado con `git stash`).

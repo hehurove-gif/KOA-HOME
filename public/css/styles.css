@@ -2868,3 +2868,207 @@ a {
     width: auto;
   }
 }
+
+/* ==========================================================================
+   Esqueletos de carga
+   Se activan solo con JS (html.skel-on, puesto en el <head>); sin JS no existen.
+   Cada esqueleto es una capa absoluta dentro de su sección, así que no cambia
+   el flujo (CLS 0) y no bloquea clics. El brillo es un único barrido con
+   transform por capa. Se quitan al cargar la página o a los 4 s.
+   ========================================================================== */
+
+[data-skel] {
+  position: relative;
+}
+
+.skel {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.skel--band {
+  background: var(--band);
+}
+
+.skel--foot {
+  background: var(--footer-bg);
+}
+
+html.skel-on .skel {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+html.skel-on #fuerzas-lista {
+  min-height: 30rem; /* reserva el alto de las tarjetas que genera JS */
+}
+
+@media (max-width: 991.98px) {
+  html.skel-on #fuerzas-lista {
+    min-height: 68rem;
+  }
+}
+
+.skel__in {
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+.skel--hero .skel__in {
+  padding-block: clamp(3.5rem, 9vw, 7.5rem);
+}
+
+.skel--phil .skel__in {
+  padding-block: clamp(4.5rem, 9vw, 7rem);
+}
+
+.skel--foot .skel__in {
+  padding-block: clamp(3rem, 6vw, 5rem) 0;
+}
+
+.skel__head {
+  margin-bottom: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+.skel__branch {
+  margin-bottom: 3rem;
+}
+
+.skel__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.skel__orb {
+  display: grid;
+  place-items: center;
+}
+
+/* Bloques */
+.sk {
+  display: block;
+  border-radius: 0.5rem;
+  background: var(--surface-soft);
+}
+
+.sk--pill {
+  width: 8rem;
+  height: 1rem;
+  margin-bottom: 1.1rem;
+  border-radius: 999px;
+}
+
+.sk--h1 {
+  width: min(22rem, 80%);
+  height: clamp(3.5rem, 9vw, 6rem);
+  margin-bottom: 1.2rem;
+}
+
+.sk--title {
+  width: min(28rem, 85%);
+  height: clamp(2.4rem, 5.5vw, 4rem);
+  margin-bottom: 0.4rem;
+}
+
+.sk--sub {
+  width: 55%;
+  height: 1.6rem;
+  margin-bottom: 1rem;
+}
+
+.sk--line {
+  width: 100%;
+  height: 0.95rem;
+  margin-bottom: 0.7rem;
+}
+
+.sk--w60 {
+  width: 60%;
+}
+
+.sk--btn {
+  width: 11rem;
+  height: 3rem;
+  border-radius: 999px;
+}
+
+.sk--circle {
+  width: min(22rem, 80%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.sk--logo {
+  width: 8rem;
+  height: 3.7rem;
+  margin-bottom: 1.2rem;
+}
+
+.sk--img {
+  width: 100%;
+  height: 8rem;
+  margin-top: 1.5rem;
+}
+
+.sk--channel {
+  height: 4.4rem;
+  margin-bottom: 0.9rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.sk--card {
+  height: 100%;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.sk--card .sk {
+  background: var(--surface-soft);
+}
+
+.sk--tall {
+  min-height: 24rem;
+}
+
+.sk--cta {
+  padding: clamp(2rem, 6vw, 4.5rem);
+}
+
+/* Barrido de brillo: una sola capa por esqueleto, solo transform */
+.skel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--line) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: skel-barrido 1.6s ease-in-out infinite;
+}
+
+@keyframes skel-barrido {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel::after {
+    animation: none;
+    display: none;
+  }
+
+  .skel {
+    transition: none;
+  }
+}
