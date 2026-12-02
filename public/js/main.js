@@ -1008,6 +1008,55 @@ function iniciarCinta() {
   pedir();
 }
 
+/**
+ * Menú «Sitios» del nav: abre y cierra la lista de los demás sitios de KOA.
+ * Se cierra con Escape (devuelve el foco al botón), al hacer clic fuera, al
+ * salir con el teclado y al elegir una opción. Sin JS la lista queda oculta
+ * (atributo hidden), pero los mismos enlaces están en el pie.
+ */
+function iniciarMenuSitios() {
+  const item = document.getElementById("nav-sitios-item");
+  const boton = document.getElementById("nav-sitios-btn");
+  const menu = document.getElementById("nav-sitios");
+  if (!item || !boton || !menu) {
+    return;
+  }
+
+  function abrir(abierto) {
+    boton.setAttribute("aria-expanded", abierto ? "true" : "false");
+    menu.hidden = !abierto;
+  }
+
+  boton.addEventListener("click", function () {
+    abrir(menu.hidden);
+  });
+
+  document.addEventListener("click", function (evento) {
+    if (!menu.hidden && !item.contains(evento.target)) {
+      abrir(false);
+    }
+  });
+
+  item.addEventListener("keydown", function (evento) {
+    if (evento.key === "Escape" && !menu.hidden) {
+      abrir(false);
+      boton.focus();
+    }
+  });
+
+  item.addEventListener("focusout", function (evento) {
+    if (!menu.hidden && evento.relatedTarget && !item.contains(evento.relatedTarget)) {
+      abrir(false);
+    }
+  });
+
+  menu.addEventListener("click", function (evento) {
+    if (evento.target.closest("a")) {
+      abrir(false);
+    }
+  });
+}
+
 function iniciar() {
   renderizarRamas();
   iniciarIdioma();
@@ -1016,6 +1065,7 @@ function iniciar() {
   iniciarOrbita();
   iniciarRecorridoOrbita();
   iniciarCinta();
+  iniciarMenuSitios();
   actualizarAnio();
 }
 

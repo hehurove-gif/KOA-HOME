@@ -897,6 +897,107 @@ async function nuevaPagina(browser, opciones, inicial) {
     }
   });
 
+  /* ---------------- Fase 10: menú «Sitios» del nav ---------------- */
+
+  const estadoMenu = (pagina) => pagina.evaluate(() => {
+    const m = document.getElementById("nav-sitios");
+    const b = document.getElementById("nav-sitios-btn");
+    const r = m.getBoundingClientRect();
+    return { abierto: b.getAttribute("aria-expanded"), oculto: m.hidden, visible: r.width > 0 && r.height > 0, izq: Math.round(r.left), der: Math.round(r.right), arriba: Math.round(r.top), abajo: Math.round(r.bottom), ancho: innerWidth };
+  });
+
+  await prueba("F10-1", "El nav tiene el botón «Sitios» cerrado al inicio, con los tres enlaces correctos dentro", async () => {
+    const { contexto, pagina, errores } = await nuevaPagina(browser);
+    const r = await pagina.evaluate(() => ({
+      btn: document.getElementById("nav-sitios-btn").getAttribute("aria-controls"),
+      popup: document.getElementById("nav-sitios-btn").getAttribute("aria-haspopup"),
+      enlaces: [...document.querySelectorAll("#nav-sitios a")].map((a) => [a.querySelector(".site-nav__sub-name").textContent.trim(), a.getAttribute("href"), a.querySelector(".site-nav__sub-arrow").getAttribute("aria-hidden")]),
+      pistas: [...document.querySelectorAll("#nav-sitios .site-nav__sub-hint")].map((e) => e.textContent.trim().length > 8)
+    }));
+    const e = await estadoMenu(pagina);
+    afirmar(r.btn === "nav-sitios" && r.popup === "true", JSON.stringify(r));
+    afirmar(JSON.stringify(r.enlaces.map((x) => x.slice(0, 2))) === JSON.stringify([["KOA eSPORTS", "/esports/"], ["KOA SPORTS", "#detalle-sports"], ["KOA WELLNESS", "/wellness/"]]) && r.enlaces.every((x) => x[2] === "true") && r.pistas.every(Boolean), JSON.stringify(r.enlaces));
+    afirmar(e.abierto === "false" && e.oculto && !e.visible, "debe iniciar cerrado: " + JSON.stringify(e));
+    afirmar(errores.length === 0, errores.join("; "));
+    await contexto.close();
+  });
+
+  await prueba("F10-2", "Se abre con clic y se cierra con clic fuera, con Escape (devuelve el foco) y al salir con Tab", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    await pagina.click("#nav-sitios-btn");
+    let e = await estadoMenu(pagina);
+    afirmar(e.abierto === "true" && !e.oculto && e.visible, "abrir: " + JSON.stringify(e));
+    await pagina.click("#nav-sitios-btn");
+    e = await estadoMenu(pagina);
+    afirmar(e.abierto === "false" && e.oculto, "cerrar con el botón: " + JSON.stringify(e));
+    await pagina.click("#nav-sitios-btn");
+    await pagina.mouse.click(300, 600);
+    e = await estadoMenu(pagina);
+    afirmar(e.oculto, "clic fuera: " + JSON.stringify(e));
+    await pagina.click("#nav-sitios-btn");
+    await pagina.keyboard.press("Tab");
+    const dentro = await pagina.evaluate(() => document.activeElement.closest("#nav-sitios") !== null);
+    await pagina.keyboard.press("Escape");
+    const tras = await pagina.evaluate(() => ({ foco: document.activeElement.id, oculto: document.getElementById("nav-sitios").hidden }));
+    afirmar(dentro && tras.foco === "nav-sitios-btn" && tras.oculto, "Escape: " + JSON.stringify({ dentro, tras }));
+    await pagina.click("#nav-sitios-btn");
+    for (let i = 0; i < 5; i++) await pagina.keyboard.press("Tab");
+    afirmar((await estadoMenu(pagina)).oculto, "al tabular fuera debe cerrarse");
+    await contexto.close();
+  });
+
+  await prueba("F10-3", "Elegir eSPORTS abre /esports/ en la misma pestaña; elegir SPORTS baja a su sección y cierra el menú", async () => {
+    let { contexto, pagina } = await nuevaPagina(browser);
+    await pagina.click("#nav-sitios-btn");
+    await Promise.all([pagina.waitForURL(/\/esports\/$/), pagina.click("#nav-sitios a[href='/esports/']")]);
+    afirmar(/esports/i.test(await pagina.title()), "título: " + (await pagina.title()));
+    await contexto.close();
+    ({ contexto, pagina } = await nuevaPagina(browser));
+    await pagina.click("#nav-sitios-btn");
+    await pagina.click("#nav-sitios a[href='#detalle-sports']");
+    await pagina.waitForTimeout(900);
+    const r = await pagina.evaluate(() => ({ hash: location.hash, y: scrollY, top: Math.round(document.querySelector("#detalle-sports").getBoundingClientRect().top), oculto: document.getElementById("nav-sitios").hidden }));
+    afirmar(r.hash === "#detalle-sports" && r.y > 500 && r.top < 400 && r.oculto, JSON.stringify(r));
+    await contexto.close();
+  });
+
+  await prueba("F10-4", "En es, en y ja el menú está traducido y cabe en pantalla (1440, 960 y 390 px) sin desbordes", async () => {
+    const etiquetas = new Set();
+    for (const idioma of ["es", "en", "ja"]) {
+      for (const ancho of [1440, 960, 390]) {
+        const { contexto, pagina } = await nuevaPagina(browser, { viewport: { width: ancho, height: 900 } });
+        await enIdioma(pagina, idioma);
+        await pagina.click("#nav-sitios-btn");
+        const e = await estadoMenu(pagina);
+        const t = await pagina.evaluate(() => ({ boton: document.querySelector("#nav-sitios-btn span").textContent.trim(), pistas: [...document.querySelectorAll("#nav-sitios .site-nav__sub-hint")].map((x) => x.textContent.trim()), desborde: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
+        afirmar(e.izq >= 0 && e.der <= e.ancho, `${idioma}/${ancho}: el menú se sale de la pantalla ${JSON.stringify(e)}`);
+        afirmar(!t.desborde, `${idioma}/${ancho}: desborde horizontal`);
+        afirmar(t.boton && !/^nav\./.test(t.boton) && t.pistas.every((x) => x && !/^site\./.test(x)), `${idioma}: clave sin traducir ${JSON.stringify(t)}`);
+        if (ancho === 1440) etiquetas.add(t.boton);
+        await contexto.close();
+      }
+    }
+    afirmar(etiquetas.size === 3, "tres idiomas distintos: " + [...etiquetas]);
+  });
+
+  await prueba("F10-5", "Abierto, el menú queda por encima de todo (cabecera, esfera, secciones) y se puede pulsar, en oscuro y en claro", async () => {
+    for (const tema of ["dark", "light"]) {
+      for (const [ancho, alto] of [[1440, 900], [390, 844]]) {
+        const { contexto, pagina } = await nuevaPagina(browser, { viewport: { width: ancho, height: alto } }, { "koa-theme": tema });
+        await pagina.evaluate(() => scrollTo(0, 2600));
+        await pagina.waitForTimeout(700);
+        await pagina.click("#nav-sitios-btn");
+        const r = await pagina.evaluate(() => [...document.querySelectorAll("#nav-sitios a")].map((a) => {
+          const b = a.getBoundingClientRect();
+          const el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          return { ok: !!el && a.contains(el), vis: b.bottom <= innerHeight && b.top >= 0 };
+        }));
+        afirmar(r.every((x) => x.ok && x.vis), `${tema}/${ancho}: ${JSON.stringify(r)}`);
+        await contexto.close();
+      }
+    }
+  });
+
   await browser.close();
 
   const ancho = Math.max(...resultados.map((r) => r.id.length));

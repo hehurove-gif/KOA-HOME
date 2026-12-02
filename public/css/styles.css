@@ -2730,3 +2730,141 @@ a {
     transform: none;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Nav: menú «Sitios» (enlaces a los demás sitios de KOA)
+   -------------------------------------------------------------------------- */
+
+.site-nav__item {
+  position: relative;
+}
+
+.site-nav__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.site-nav__caret {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: -0.2rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.site-nav__toggle[aria-expanded="true"] {
+  border-color: var(--accent-red);
+  color: var(--text);
+}
+
+.site-nav__toggle[aria-expanded="true"] .site-nav__caret {
+  margin-top: 0.2rem;
+  transform: rotate(225deg);
+}
+
+.site-nav__menu {
+  position: absolute;
+  top: calc(100% + 0.7rem);
+  right: 0;
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: min(21rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-raised);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  list-style: none;
+}
+
+.site-nav__menu[hidden] {
+  display: none;
+}
+
+.site-nav__sub {
+  --sub-accent: var(--accent-red);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0.85rem;
+  border-left: 3px solid var(--sub-accent);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.site-nav__sub--esports { --sub-accent: var(--accent-esports); }
+.site-nav__sub--sports { --sub-accent: var(--accent-sports); }
+.site-nav__sub--wellness { --sub-accent: var(--accent-wellness); }
+
+.site-nav__sub:hover,
+.site-nav__sub:focus-visible {
+  background: var(--surface-soft);
+}
+
+.site-nav__sub-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.site-nav__sub-name {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.site-nav__sub-hint {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.site-nav__sub-arrow {
+  flex-shrink: 0;
+  color: var(--sub-accent);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav__caret,
+  .site-nav__sub {
+    transition: none;
+  }
+}
+
+/* Móvil: el nav ocupa su propia fila; el menú se ancla a todo el ancho del nav. */
+@media (max-width: 960px) {
+  .site-nav {
+    position: relative;
+  }
+
+  .site-nav__item {
+    position: static;
+  }
+
+  .site-nav__menu {
+    top: calc(100% + 0.4rem);
+    right: 0;
+    left: 0;
+    width: auto;
+  }
+}

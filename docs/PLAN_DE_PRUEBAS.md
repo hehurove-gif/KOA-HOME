@@ -134,3 +134,16 @@ Ajustes de pruebas previas por esta fase: F3-1 sigue exigiendo que no existan la
 Nota: `/wellness/` no se puede probar en local (lo atiende el Worker `koa-wellness` por ruta de la zona); solo se verifica el enlace.
 
 Orden al cerrar la Fase 9: Fases 1–8 (49/49) y luego Fase 9 (6/6): 55/55.
+
+## Fase 10 (menú «Sitios» del nav hacia las demás fuerzas)
+Botón «Sitios» en la barra superior con menú accesible (`aria-expanded`, `aria-controls`, Escape, clic fuera, cierre al salir con Tab): eSPORTS → `/esports/`, SPORTS → `#detalle-sports`, WELLNESS → `/wellness/`. En móvil (≤960 px) el menú ocupa el ancho del nav. Repetir solo estas: `SOLO=F10-1,F10-2,F10-3,F10-4,F10-5 … node tests/run.js`.
+
+| ID | Prueba | Resultado 1-dic-2026 |
+|----|--------|----------------------|
+| F10-1 | Menú cerrado por defecto; tres enlaces con href correcto | Pasa |
+| F10-2 | Abre/cierra con botón, Escape (devuelve foco) y Tab fuera | Pasa |
+| F10-3 | Clic en eSPORTS navega; clic en SPORTS va al ancla y cierra el menú | Pasa |
+| F10-4 | Textos en es/en/ja y el menú cabe en 1440, 960 y 390 px | Pasa |
+| F10-5 | Enlaces clicables (`elementFromPoint`) en tema oscuro y claro, 1440 y 390 px | Pasa |
+
+Orden al cerrar la Fase 10: Fases 1–9 y luego Fase 10: 60/60.
