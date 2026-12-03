@@ -8,8 +8,8 @@
  * - Tema claro/oscuro, con favicon y logotipos que siguen al tema.
  * - Tarjetas de las fuerzas, revelado, paralaje y órbita ligada al scroll.
  *
- * Ruta prevista, aún no publicada: /sports/. KOA WELLNESS vive en /wellness/ (mismo dominio).
- * KOA eSPORTS vive en /esports/ (mismo dominio). KOA XHOCK (/tickets/) se retiró el 29-nov-2026.
+ * KOA XHOCK vive en /Xhock/ (mismo dominio). KOA WELLNESS vive en /wellness/ (mismo dominio).
+ * KOA eSPORTS vive en /esports/ (mismo dominio).
  */
 
 const IDIOMAS = ["es", "en", "ja"];
@@ -69,11 +69,15 @@ const RAMAS = [
     id: "rama-sports",
     numero: "02",
     tema: "sports",
-    nombre: "KOA SPORTS",
+    nombre: "KOA XHOCK",
     descripcion: "unit.sports.desc",
     frase: { texto: "Tú después de tu límite.", clave: "claim.sports", idioma: null },
-    etiquetas: ["tag.performance", "tag.discipline", "tag.team"]
-    // Pendiente: KOA Fútbol (disciplina de KOA SPORTS).
+    etiquetas: ["tag.performance", "tag.discipline", "tag.team"],
+    enlaceExterno: {
+      texto: "link.xhock",
+      aria: "link.xhock.aria",
+      url: "/Xhock/"
+    }
   },
   {
     id: "rama-wellness",
@@ -673,7 +677,7 @@ function iniciarOrbita() {
  * fondos de las secciones y debajo de sus contenedores) y viaja entre
  * «paradas» mientras se baja:
  *   hero → asoma grande por la derecha (Ecosistema) → asoma por la izquierda
- *   (Fuerzas) → se posa en la columna de cada fuerza (eSPORTS, SPORTS, WELLNESS)
+ *   (Fuerzas) → se posa en la columna de cada fuerza (eSPORTS, XHOCK, WELLNESS)
  *   con su rama arriba y resaltada → asoma desde abajo (Filosofía) → se posa
  *   junto a «KOA es tu casa» (Contacto).
  * Las paradas se calculan con la maqueta real en cada cuadro (huecos vacíos

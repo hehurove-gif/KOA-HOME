@@ -162,3 +162,7 @@ Capas `.skel` (CSS puro, `aria-hidden`) dentro de hero, ecosistema, fuerzas, fue
 | F11-7 | Colores = tokens del sitio (`--surface-soft`, `--bg`) en oscuro y claro | Pasa |
 
 Orden al cerrar la Fase 11: Fases 1–10 y luego Fase 11: 67 pruebas, 60 pasan. Las 7 que fallan (F5-3, F5-4, F5-5, F6-1, F6-2, F9-2, F10-3) dependen de `/esports/`, que devuelve 503 en local porque no existe el Service Binding del Worker de eSports; fallan igual sin los cambios de esta fase (verificado con `git stash`).
+
+## Fase 12 (KOA SPORTS → KOA XHOCK)
+
+Se repite `tests/run.js` completo. F7-1/F7-2 ahora exigen que no quede «KOA SPORTS» ni `/tickets`; F9-1, F9-3, F10-1 y F10-3 esperan el enlace a `/Xhock/`. Los nombres internos de CSS/JS (`sports`) y el ancla `#detalle-sports` se conservan. Falta comprobar en producción que `/Xhock/` abre desde el HUB.

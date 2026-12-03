@@ -615,11 +615,11 @@ async function nuevaPagina(browser, opciones, inicial) {
 
   /* ===================== FASE 7 (XHOCK retirado de la landing) ===================== */
 
-  await prueba("F7-1", "La landing ya no enlaza ni menciona XHOCK ni /tickets (HTML, JS, diccionario es/en/ja)", async () => {
+  await prueba("F7-1", "La landing no enlaza /tickets ni menciona KOA SPORTS (HTML, JS, diccionario es/en/ja)", async () => {
     const malos = [];
     for (const f of ["index.html", "js/main.js", "js/i18n.js"]) {
       const t = fs.readFileSync(path.join(ROOT, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/<!--[\s\S]*?-->/g, "");
-      if (/tickets|xhock/i.test(t)) malos.push(f);
+      if (/\/tickets|KOA[ -]SPORTS|>SPORTS</i.test(t)) malos.push(f);
     }
     afirmar(malos.length === 0, malos.join(", "));
     afirmar((await fetch(ORIGIN + "/assets/brand/sitio-xhock.png")).status === 404, "sitio-xhock.png sigue publicado");
@@ -632,7 +632,7 @@ async function nuevaPagina(browser, opciones, inicial) {
       await pagina.reload({ waitUntil: "load" });
       const r = await pagina.evaluate(() => ({
         tickets: [...document.querySelectorAll("a[href]")].filter((a) => /tickets/i.test(a.getAttribute("href"))).length,
-        texto: /xhock/i.test(document.body.innerText),
+        texto: /KOA SPORTS/i.test(document.body.innerText),
         vacias: [...document.querySelectorAll(".footer ul")].filter((u) => !u.children.length).length
       }));
       afirmar(r.tickets === 0 && !r.texto && r.vacias === 0, idioma + ": " + JSON.stringify(r));
@@ -819,7 +819,7 @@ async function nuevaPagina(browser, opciones, inicial) {
     await pagina.waitForTimeout(250);
   };
 
-  await prueba("F9-1", "El pie enlaza las tres fuerzas: eSPORTS → /esports/, SPORTS → su sección, WELLNESS → /wellness/", async () => {
+  await prueba("F9-1", "El pie enlaza las tres fuerzas: eSPORTS → /esports/, XHOCK → /Xhock/, WELLNESS → /wellness/", async () => {
     const { contexto, pagina, errores } = await nuevaPagina(browser);
     const r = await pagina.evaluate(() => [...document.querySelectorAll(".footer__site")].map((a) => ({
       sitio: a.dataset.site, href: a.getAttribute("href"), nombre: a.querySelector(".footer__unit").textContent.trim(),
@@ -828,7 +828,7 @@ async function nuevaPagina(browser, opciones, inicial) {
     })));
     afirmar(r.length === 3, "se esperaban 3 enlaces: " + r.length);
     const por = Object.fromEntries(r.map((x) => [x.sitio, x]));
-    afirmar(por.esports.href === "/esports/" && por.wellness.href === "/wellness/" && por.sports.href === "#detalle-sports" && por.sports.destinoExiste, JSON.stringify(r));
+    afirmar(por.esports.href === "/esports/" && por.wellness.href === "/wellness/" && por.sports.href === "/Xhock/", JSON.stringify(r));
     afirmar(r.every((x) => x.pista.length > 8 && x.flecha === "true" && /^KOA /.test(x.nombre)), "nombre/pista/flecha: " + JSON.stringify(r));
     afirmar(errores.length === 0, "errores de JS: " + errores.join("; "));
     await contexto.close();
@@ -842,12 +842,9 @@ async function nuevaPagina(browser, opciones, inicial) {
     await contexto.close();
   });
 
-  await prueba("F9-3", "Clic en SPORTS del pie lleva a su sección de la misma página (sin recargar)", async () => {
+  await prueba("F9-3", "Clic en XHOCK del pie navega a /Xhock/ en la misma pestaña (lo sirve el Worker koa-xhock)", async () => {
     const { contexto, pagina } = await nuevaPagina(browser);
-    await pagina.click(".footer__site--sports");
-    await pagina.waitForTimeout(900);
-    const r = await pagina.evaluate(() => ({ hash: location.hash, top: Math.round(document.querySelector("#detalle-sports").getBoundingClientRect().top), y: scrollY }));
-    afirmar(r.hash === "#detalle-sports" && r.y > 500 && r.top < 400, JSON.stringify(r));
+    await Promise.all([pagina.waitForURL(/\/Xhock\/$/), pagina.click(".footer__site--sports")]);
     await contexto.close();
   });
 
@@ -916,7 +913,7 @@ async function nuevaPagina(browser, opciones, inicial) {
     }));
     const e = await estadoMenu(pagina);
     afirmar(r.btn === "nav-sitios" && r.popup === "true", JSON.stringify(r));
-    afirmar(JSON.stringify(r.enlaces.map((x) => x.slice(0, 2))) === JSON.stringify([["KOA eSPORTS", "/esports/"], ["KOA SPORTS", "#detalle-sports"], ["KOA WELLNESS", "/wellness/"]]) && r.enlaces.every((x) => x[2] === "true") && r.pistas.every(Boolean), JSON.stringify(r.enlaces));
+    afirmar(JSON.stringify(r.enlaces.map((x) => x.slice(0, 2))) === JSON.stringify([["KOA eSPORTS", "/esports/"], ["KOA XHOCK", "/Xhock/"], ["KOA WELLNESS", "/wellness/"]]) && r.enlaces.every((x) => x[2] === "true") && r.pistas.every(Boolean), JSON.stringify(r.enlaces));
     afirmar(e.abierto === "false" && e.oculto && !e.visible, "debe iniciar cerrado: " + JSON.stringify(e));
     afirmar(errores.length === 0, errores.join("; "));
     await contexto.close();
@@ -946,7 +943,7 @@ async function nuevaPagina(browser, opciones, inicial) {
     await contexto.close();
   });
 
-  await prueba("F10-3", "Elegir eSPORTS abre /esports/ en la misma pestaña; elegir SPORTS baja a su sección y cierra el menú", async () => {
+  await prueba("F10-3", "Elegir eSPORTS abre /esports/ en la misma pestaña; elegir XHOCK navega a /Xhock/", async () => {
     let { contexto, pagina } = await nuevaPagina(browser);
     await pagina.click("#nav-sitios-btn");
     await Promise.all([pagina.waitForURL(/\/esports\/$/), pagina.click("#nav-sitios a[href='/esports/']")]);
@@ -954,10 +951,7 @@ async function nuevaPagina(browser, opciones, inicial) {
     await contexto.close();
     ({ contexto, pagina } = await nuevaPagina(browser));
     await pagina.click("#nav-sitios-btn");
-    await pagina.click("#nav-sitios a[href='#detalle-sports']");
-    await pagina.waitForTimeout(900);
-    const r = await pagina.evaluate(() => ({ hash: location.hash, y: scrollY, top: Math.round(document.querySelector("#detalle-sports").getBoundingClientRect().top), oculto: document.getElementById("nav-sitios").hidden }));
-    afirmar(r.hash === "#detalle-sports" && r.y > 500 && r.top < 400 && r.oculto, JSON.stringify(r));
+    await Promise.all([pagina.waitForURL(/\/Xhock\/$/), pagina.click("#nav-sitios a[href='/Xhock/']")]);
     await contexto.close();
   });
 
