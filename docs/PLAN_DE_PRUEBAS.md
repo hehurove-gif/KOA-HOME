@@ -174,3 +174,12 @@ Se repite `tests/run.js` completo. F7-1/F7-2 ahora exigen que no quede «KOA SPO
 | F12-2 | /esports → 301 a /esports/ con HSTS |
 | F12-3 | llms.txt publicado |
 | F12-4 | Móvil: ningún enlace o botón visible menor de 24 px |
+
+## Fase 13 (indexación y Google Analytics)
+| ID | Prueba |
+|----|--------|
+| F13-1 | robots.txt sin `Disallow`, con los sitemaps de HUB, eSports y XHOCK; /wellness/ en el sitemap |
+| F13-2 | analytics.js carga solo con ID, en koa-hub.com y sin rechazo previo |
+| F13-3 | CSP permite Google Analytics |
+
+Pendiente en producción: pegar el ID en `public/js/analytics.js` y ver la visita en Analytics → Tiempo real.

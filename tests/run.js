@@ -1166,6 +1166,35 @@ async function nuevaPagina(browser, opciones, inicial) {
     await contexto.close();
   });
 
+  await prueba("F13-1", "robots.txt no bloquea a Google y lista los sitemaps de HUB, eSports y XHOCK", async () => {
+    const robots = await (await fetch(ORIGIN + "/robots.txt")).text();
+    afirmar(/^User-agent: \*\nAllow: \/$/m.test(robots) && !/^Disallow:/m.test(robots), robots);
+    for (const s of ["", "esports/", "Xhock/"]) afirmar(robots.includes("Sitemap: https://koa-hub.com/" + s + "sitemap.xml"), "falta " + s);
+    const mapa = await (await fetch(ORIGIN + "/sitemap.xml")).text();
+    afirmar(mapa.includes("<loc>https://koa-hub.com/wellness/</loc>"), "sitemap sin wellness");
+  });
+
+  await prueba("F13-2", "analytics.js: con ID carga solo en koa-hub.com y respeta el rechazo", async () => {
+    const fuente = fs.readFileSync(path.join(ROOT, "js", "analytics.js"), "utf8");
+    const correr = (id, hostname, eleccion) => {
+      const cargados = [];
+      const ctx = { window: {}, Date, location: { hostname }, localStorage: { getItem: () => eleccion },
+        document: { createElement: () => ({}), head: { appendChild: (s) => cargados.push(s.src) } } };
+      vm.createContext(ctx);
+      vm.runInContext(fuente.replace(/var ID = "[^"]*";/, `var ID = "${id}";`), ctx);
+      return cargados;
+    };
+    afirmar(correr("G-PRUEBA123", "koa-hub.com", null)[0] === "https://www.googletagmanager.com/gtag/js?id=G-PRUEBA123", "no cargó");
+    afirmar(correr("", "koa-hub.com", null).length === 0, "cargó sin ID");
+    afirmar(correr("G-PRUEBA123", "localhost", null).length === 0, "cargó fuera del dominio");
+    afirmar(correr("G-PRUEBA123", "koa-hub.com", "denied").length === 0, "ignoró el rechazo");
+  });
+
+  await prueba("F13-3", "La política de contenidos permite Google Analytics", async () => {
+    const csp = (await fetch(BASE)).headers.get("content-security-policy") || "";
+    afirmar(/script-src[^;]*googletagmanager/.test(csp) && /connect-src[^;]*google-analytics/.test(csp), csp);
+  });
+
   await browser.close();
 
   const ancho = Math.max(...resultados.map((r) => r.id.length));

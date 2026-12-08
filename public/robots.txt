@@ -3,3 +3,4 @@ Allow: /
 
 Sitemap: https://koa-hub.com/sitemap.xml
 Sitemap: https://koa-hub.com/esports/sitemap.xml
+Sitemap: https://koa-hub.com/Xhock/sitemap.xml
