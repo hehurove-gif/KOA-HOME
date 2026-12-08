@@ -3072,3 +3072,8 @@ html.skel-on #fuerzas-lista {
     transition: none;
   }
 }
+
+/* Áreas táctiles (diagnóstico Wakaris): los enlaces del pie se pueden acertar con el dedo. */
+.footer__link { display: inline-flex; align-items: center; min-height: 32px; }
+.footer__list:has(.footer__link) { gap: 0.1rem; }
+.footer__credit a { display: inline-block; padding: 6px 4px; }

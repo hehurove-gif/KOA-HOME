@@ -166,3 +166,11 @@ Orden al cerrar la Fase 11: Fases 1–10 y luego Fase 11: 67 pruebas, 60 pasan. 
 ## Fase 12 (KOA SPORTS → KOA XHOCK)
 
 Se repite `tests/run.js` completo. F7-1/F7-2 ahora exigen que no quede «KOA SPORTS» ni `/tickets`; F9-1, F9-3, F10-1 y F10-3 esperan el enlace a `/Xhock/`. Los nombres internos de CSS/JS (`sports`) y el ancla `#detalle-sports` se conservan. Falta comprobar en producción que `/Xhock/` abre desde el HUB.
+
+## Fase 12 (diagnóstico Wakaris)
+| ID | Prueba |
+|----|--------|
+| F12-1 | HSTS y política de contenidos presentes, sin bloquear nada |
+| F12-2 | /esports → 301 a /esports/ con HSTS |
+| F12-3 | llms.txt publicado |
+| F12-4 | Móvil: ningún enlace o botón visible menor de 24 px |

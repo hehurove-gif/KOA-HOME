@@ -31,7 +31,10 @@ export default {
     /* /esports (o /eSports…) sin barra final → /esports/ conservando ?consulta. */
     if (!m[1]) {
       url.pathname = '/esports/';
-      return Response.redirect(url.toString(), 301);
+      return new Response(null, {
+        status: 301,
+        headers: { Location: url.toString(), 'Strict-Transport-Security': 'max-age=15552000' },
+      });
     }
 
     if (!env.ESPORTS) {

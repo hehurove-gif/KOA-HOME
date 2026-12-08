@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Pruebas de la landing KOA HUB (Fases 1 a 11).
+ * Pruebas de la landing KOA HUB (Fases 1 a 12).
  *
  * Uso (con el sitio corriendo, por ejemplo `npx wrangler dev --port 8794`):
  *   BASE_URL=http://localhost:8794/ NODE_PATH=$(npm root -g) node tests/run.js
@@ -1126,6 +1126,44 @@ async function nuevaPagina(browser, opciones, inicial) {
       afirmar(r.bloque === r.soft && r.fondo === r.bg && r.h1.includes("KOA"), tema + " " + JSON.stringify(r));
       await contexto.close();
     }
+  });
+
+  await prueba("F12-1", "Cabeceras HSTS y política de contenidos; la política no bloquea nada al usar la página", async () => {
+    const respuesta = await fetch(BASE);
+    afirmar(/max-age=\d+/.test(respuesta.headers.get("strict-transport-security") || ""), "sin HSTS");
+    afirmar(/frame-ancestors 'self'/.test(respuesta.headers.get("content-security-policy") || ""), "sin CSP");
+    const contexto = await browser.newContext();
+    const pagina = await contexto.newPage();
+    const bloqueos = [];
+    pagina.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) bloqueos.push(m.text()); });
+    await pagina.goto(BASE, { waitUntil: "load" });
+    await pagina.waitForTimeout(800);
+    afirmar(await pagina.evaluate(() => !document.documentElement.classList.contains("skel-on")), "los scripts no corrieron");
+    afirmar(bloqueos.length === 0, bloqueos.join(" | "));
+    await contexto.close();
+  });
+
+  await prueba("F12-2", "/esports sin barra redirige (301) con HSTS", async () => {
+    const r = await fetch(ORIGIN + "/esports", { redirect: "manual" });
+    afirmar(r.status === 301 && /\/esports\/$/.test(r.headers.get("location")), r.status + " " + r.headers.get("location"));
+    afirmar(!!r.headers.get("strict-transport-security"), "sin HSTS");
+  });
+
+  await prueba("F12-3", "llms.txt publicado", async () => {
+    const r = await fetch(BASE + "llms.txt");
+    afirmar(r.status === 200 && (await r.text()).startsWith("# KOA HUB"), String(r.status));
+  });
+
+  await prueba("F12-4", "Móvil 390 px: ningún enlace o botón visible mide menos de 24 px", async () => {
+    const contexto = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const pagina = await contexto.newPage();
+    await pagina.goto(BASE, { waitUntil: "load" });
+    await pagina.waitForTimeout(800);
+    const chicos = await pagina.evaluate(() => [...document.querySelectorAll("a[href], button")]
+      .map((e) => { const r = e.getBoundingClientRect(); return { n: e.textContent.trim().slice(0, 20), c: e.className, w: Math.round(r.width), h: Math.round(r.height) }; })
+      .filter((o) => o.w > 0 && (o.w < 24 || o.h < 24) && !/skip/.test(o.c)));
+    afirmar(chicos.length === 0, JSON.stringify(chicos));
+    await contexto.close();
   });
 
   await browser.close();
