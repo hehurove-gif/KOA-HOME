@@ -2,7 +2,7 @@
 
 Fuente única: `public/shared/` en este repo (`koa-footer.{css,js}`, `koa-scroll.{css,js}`, `img/`).
 Se copia a los demás sitios con `scripts/sync-shared.sh <carpeta-de-repos> [dir-esports]`
-(eSPORTS: `koa-shared/`, Wellness: `public/koa-shared/`, XHOCK: `src/assets/koa-shared/`).
+(eSPORTS: `assets/koa-shared/`, Wellness: `public/koa-shared/`, XHOCK: `src/assets/koa-shared/`).
 
 Ejecución: `python3 tests/shared.py [fase1|fase2|todo]` (Playwright; levanta un servidor estático por sitio,
 sin red externa). XHOCK se prueba sobre `_site` (`XHOCK_STATUS=open node scripts/build.mjs`).
