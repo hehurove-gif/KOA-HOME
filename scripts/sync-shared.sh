@@ -8,5 +8,7 @@ ROOT="${1:-..}"
 ES="${2:-$ROOT/koa-esports}"
 copy() { mkdir -p "$1"; cp -r "$SRC"/. "$1"/; echo "→ $1"; }
 copy "$ES/koa-shared"
+# eSPORTS conserva su footer propio: no lleva el footer compartido
+rm -f "$ES/koa-shared/koa-footer.js" "$ES/koa-shared/koa-footer.css"
 copy "$ROOT/KOA-Wellness/public/koa-shared"
 copy "$ROOT/KOA-XHOCK/src/assets/koa-shared"

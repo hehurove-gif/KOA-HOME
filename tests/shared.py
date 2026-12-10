@@ -41,6 +41,7 @@ def open_page(br, port, path, w=1280, h=900, reduced=False, lang=None):
 def fase1(br, ports):
     sigs = {}
     for k, s in SITES.items():
+        if k == "esports": continue  # eSPORTS conserva su footer propio
         ctx, pg, errs, bad = open_page(br, ports[k], s["page"])
         pg.wait_for_selector("footer[data-koa-ready]", timeout=5000)
         pg.locator("footer[data-koa-footer]").scroll_into_view_if_needed(); pg.wait_for_timeout(600)
@@ -78,8 +79,9 @@ def fase1(br, ports):
                 i = next(i for i in range(min(len(v), len(base))) if v[i] != base[i]); print("DIFF", k, "hub:", base[max(0,i-60):i+80], "| otro:", v[max(0,i-60):i+80])
     check("F1-iguales", "los 4 footers tienen el mismo marcado", len(set(sigs.values())) == 1)
     # Legales conservados
-    ctx, pg, *_ = open_page(br, ports["esports"], "/index.html"); pg.wait_for_selector("footer[data-koa-ready]")
-    check("F1-legal-es", "eSPORTS conserva el aviso de cookies", "cookies de Google Analytics" in pg.inner_text("footer"))
+    ctx, pg, *_ = open_page(br, ports["esports"], "/index.html")
+    t = pg.inner_text("footer")
+    check("F1-es-propio", "eSPORTS conserva su footer propio (con Ecosistema KOA, cookies y Hetor)", "Ecosistema KOA" in t and "cookies de Google Analytics" in t and "Hetor" in t and pg.locator("footer[data-koa-footer]").count() == 0)
     ctx.close()
     for p in ["/index.html"] + EXTRA_XHOCK:
         ctx, pg, errs, bad = open_page(br, ports["sports"], p); pg.wait_for_selector("footer[data-koa-ready]")
@@ -94,7 +96,7 @@ def fase1(br, ports):
     check("F1-ja", "idioma ja", "フォローする" in pg.inner_text("footer")); ctx.close()
     # sin JS: enlaces de respaldo
     ctx = br.new_context(java_script_enabled=False); pg = ctx.new_page(); pg.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
-    pg.goto(f"http://127.0.0.1:{ports['esports']}/index.html")
+    pg.goto(f"http://127.0.0.1:{ports['hub']}/index.html")
     check("F1-nojs", "sin JS el footer deja los 4 enlaces", pg.locator("footer[data-koa-footer] a[href^='https://koa-hub.com']").count() >= 4); ctx.close()
 
 def scroll_all(pg):
@@ -110,18 +112,20 @@ def fase2(br, ports):
     for k, path in pages:
         tag = f"{k}{path if path != '/index.html' else ''}"
         ctx, pg, errs, bad = open_page(br, ports[k], path)
-        pg.wait_for_selector("footer[data-koa-ready]"); pg.wait_for_timeout(300)
+        own = k == "esports"  # eSPORTS conserva su footer propio: solo se prueba el módulo de scroll
+        pg.wait_for_selector("footer.site-footer" if own else "footer[data-koa-ready]"); pg.wait_for_timeout(300)
         check(f"F2-{tag}-1", f"{tag}: módulo de scroll activo y barra de progreso creada",
               pg.evaluate("document.documentElement.classList.contains('koa-scroll-on') && !!document.querySelector('.koa-progress')"))
-        # el footer arranca oculto (está bajo el pliegue) y la barra en 0
-        st = pg.evaluate("""()=>{const b=document.querySelector('.koa-footer__brand');const r=b.getBoundingClientRect();
-          return {op:getComputedStyle(b).opacity, below:r.top>innerHeight}}""")
-        if st["below"]: check(f"F2-{tag}-2", f"{tag}: el footer espera al scroll (opacity 0)", st["op"] == "0", st)
+        if not own:
+            st = pg.evaluate("""()=>{const b=document.querySelector('.koa-footer__brand');const r=b.getBoundingClientRect();
+              return {op:getComputedStyle(b).opacity, below:r.top>innerHeight}}""")
+            if st["below"]: check(f"F2-{tag}-2", f"{tag}: el footer espera al scroll (opacity 0)", st["op"] == "0", st)
         scroll_all(pg)
         left = pg.evaluate("[...document.querySelectorAll('[data-koa-reveal]:not(.koa-in)')].map(e=>e.tagName+'.'+e.className).slice(0,5)")
         check(f"F2-{tag}-3", f"{tag}: tras recorrer la página todo [data-koa-reveal] apareció", not left, left)
-        ops = pg.evaluate("[...document.querySelectorAll('.koa-footer__brand,.koa-footer__grid>div,.koa-footer__grid>nav,.koa-footer__bottom')].map(e=>getComputedStyle(e).opacity)")
-        check(f"F2-{tag}-4", f"{tag}: el footer quedó 100% visible", ops and all(o == "1" for o in ops), ops)
+        if not own:
+            ops = pg.evaluate("[...document.querySelectorAll('.koa-footer__brand,.koa-footer__grid>div,.koa-footer__grid>nav,.koa-footer__bottom')].map(e=>getComputedStyle(e).opacity)")
+            check(f"F2-{tag}-4", f"{tag}: el footer quedó 100% visible", ops and all(o == "1" for o in ops), ops)
         sc = pg.evaluate("(()=>{const m=getComputedStyle(document.querySelector('.koa-progress')).transform;return m==='none'?1:parseFloat(m.split('(')[1])})()")
         check(f"F2-{tag}-5", f"{tag}: la barra de progreso llega al final (scaleX≈1)", abs(sc - 1) < 0.02, sc)
         pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(400)
@@ -130,13 +134,14 @@ def fase2(br, ports):
         check(f"F2-{tag}-7", f"{tag}: sin errores de JS", not errs, errs[:2])
         ctx.close()
         # reducir movimiento
-        ctx, pg, *_ = open_page(br, ports[k], path, reduced=True); pg.wait_for_selector("footer[data-koa-ready]"); pg.wait_for_timeout(200)
+        ctx, pg, *_ = open_page(br, ports[k], path, reduced=True); pg.wait_for_selector("footer.site-footer" if own else "footer[data-koa-ready]"); pg.wait_for_timeout(200)
         r = pg.evaluate("""()=>({on:document.documentElement.classList.contains('koa-scroll-on'),
-            op:[...document.querySelectorAll('.koa-footer__brand,.koa-footer__bottom')].map(e=>getComputedStyle(e).opacity)})""")
+            op:[...document.querySelectorAll('.koa-footer__brand,.koa-footer__bottom,footer.site-footer')].map(e=>getComputedStyle(e).opacity)})""")
         check(f"F2-{tag}-8", f"{tag}: con 'reducir movimiento' no se oculta ni anima nada", (not r["on"]) and all(o == "1" for o in r["op"]), r)
         ctx.close()
     # sin JS: nada oculto
     for k in SITES:
+        if k == "esports": continue
         ctx = br.new_context(java_script_enabled=False); pg = ctx.new_page(); pg.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
         pg.goto(f"http://127.0.0.1:{ports[k]}{SITES[k]['page']}")
         n = pg.evaluate("[...document.querySelectorAll('[data-koa-reveal]')].filter(e=>getComputedStyle(e).opacity==='0').length")
