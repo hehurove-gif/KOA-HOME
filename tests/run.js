@@ -372,19 +372,19 @@ async function nuevaPagina(browser, opciones, inicial) {
   await prueba("F3-1", "Pie: 4 redes con logo (Instagram, WhatsApp, TikTok, Discord), enlaces seguros e imágenes cargadas (es, en, ja)", async () => {
     for (const lang of ["es", "en", "ja"]) {
       const { contexto, pagina } = await nuevaPagina(browser, { viewport: { width: 1440, height: 900 } }, { "koa-lang": lang });
-      await pagina.locator(".footer__social").scrollIntoViewIfNeeded();
+      await pagina.locator(".koa-footer__social").scrollIntoViewIfNeeded();
       await pagina.waitForTimeout(500);
       const r = await pagina.evaluate(() => ({
-        filas: [...document.querySelectorAll(".footer__social-row")].map((a) => ({
+        filas: [...document.querySelectorAll(".koa-footer__social-row")].map((a) => ({
           href: a.getAttribute("href"),
           rel: a.rel,
           texto: a.textContent.trim(),
           aria: a.getAttribute("aria-label"),
           ok: [...a.querySelectorAll("img")].every((i) => i.complete && i.naturalWidth > 0)
         })),
-        titulo: document.querySelector(".footer__contact .footer__heading").textContent.trim(),
-        tarjetasViejas: document.querySelectorAll(".footer__sites, .footer__logo-card").length,
-        crudos: [...document.querySelectorAll(".site-footer *")].filter((e) => e.children.length === 0 && /^[a-z0-9]+(\.[a-zA-Z0-9]+)+$/.test(e.textContent.trim())).length
+        titulo: document.querySelector(".koa-footer__heading").textContent.trim(),
+        tarjetasViejas: document.querySelectorAll(".footer__sites, .footer__logo-card, .site-footer").length,
+        crudos: [...document.querySelectorAll(".koa-footer *")].filter((e) => e.children.length === 0 && /^[a-z0-9]+(\.[a-zA-Z0-9]+)+$/.test(e.textContent.trim())).length
       }));
       afirmar(r.filas.map((f) => f.texto).join() === "Instagram,WhatsApp,TikTok,Discord", lang + ": " + r.filas.map((f) => f.texto));
       afirmar(r.filas.every((f) => f.ok && /noopener/.test(f.rel) && /^https:\/\//.test(f.href)), lang + ": imagen o enlace");
@@ -399,7 +399,7 @@ async function nuevaPagina(browser, opciones, inicial) {
   await prueba("F3-2", "Azulejo de red: 34 px, esquinas cortadas, icono de 22 px (igual que el sitio de eSPORTS)", async () => {
     const { contexto, pagina } = await nuevaPagina(browser);
     const r = await pagina.evaluate(() => {
-      const t = document.querySelector(".social-tile"), i = t.querySelector("img");
+      const t = document.querySelector(".koa-footer__social .koa-footer__tile"), i = t.querySelector("img");
       const rt = t.getBoundingClientRect(), ri = i.getBoundingClientRect();
       return { w: Math.round(rt.width), h: Math.round(rt.height), icono: Math.round(ri.width), clip: getComputedStyle(t).clipPath !== "none" };
     });
@@ -633,7 +633,7 @@ async function nuevaPagina(browser, opciones, inicial) {
       const r = await pagina.evaluate(() => ({
         tickets: [...document.querySelectorAll("a[href]")].filter((a) => /tickets/i.test(a.getAttribute("href"))).length,
         texto: /KOA SPORTS/i.test(document.body.innerText),
-        vacias: [...document.querySelectorAll(".footer ul")].filter((u) => !u.children.length).length
+        vacias: [...document.querySelectorAll(".koa-footer ul")].filter((u) => !u.children.length).length
       }));
       afirmar(r.tickets === 0 && !r.texto && r.vacias === 0, idioma + ": " + JSON.stringify(r));
       await contexto.close();
@@ -819,32 +819,27 @@ async function nuevaPagina(browser, opciones, inicial) {
     await pagina.waitForTimeout(250);
   };
 
-  await prueba("F9-1", "El pie enlaza las tres fuerzas: eSPORTS → /esports/, XHOCK → /Xhock/, WELLNESS → /wellness/", async () => {
+  await prueba("F9-1", "El pie enlaza los sitios KOA: HUB (aquí), eSPORTS → /esports/, XHOCK → /Xhock/, WELLNESS → /wellness/", async () => {
     const { contexto, pagina, errores } = await nuevaPagina(browser);
-    const r = await pagina.evaluate(() => [...document.querySelectorAll(".footer__site")].map((a) => ({
-      sitio: a.dataset.site, href: a.getAttribute("href"), nombre: a.querySelector(".footer__unit").textContent.trim(),
-      pista: a.querySelector(".footer__site-hint").textContent.trim(), flecha: a.querySelector(".footer__site-arrow").getAttribute("aria-hidden"),
-      destinoExiste: a.getAttribute("href").startsWith("#") ? !!document.querySelector(a.getAttribute("href")) : null
+    await pagina.locator(".koa-footer").scrollIntoViewIfNeeded();
+    const r = await pagina.evaluate(() => [...document.querySelectorAll(".koa-footer__site")].map((a) => ({
+      sitio: a.dataset.site, href: a.getAttribute("href"), actual: a.getAttribute("aria-current"),
+      nombre: a.querySelector(".koa-footer__site-name").textContent.trim(),
+      pista: a.querySelector(".koa-footer__site-hint").textContent.trim(), flecha: a.querySelector(".koa-footer__site-arrow").getAttribute("aria-hidden")
     })));
-    afirmar(r.length === 3, "se esperaban 3 enlaces: " + r.length);
+    afirmar(r.length === 4, "se esperaban 4 conectores: " + r.length);
     const por = Object.fromEntries(r.map((x) => [x.sitio, x]));
-    afirmar(por.esports.href === "/esports/" && por.wellness.href === "/wellness/" && por.sports.href === "/Xhock/", JSON.stringify(r));
+    afirmar(por.esports.href === "https://koa-hub.com/esports/" && por.wellness.href === "https://koa-hub.com/wellness/" && por.sports.href === "https://koa-hub.com/Xhock/", JSON.stringify(r));
+    afirmar(por.hub.actual === "page" && r.filter((x) => x.actual).length === 1, "HUB debe marcarse como página actual");
     afirmar(r.every((x) => x.pista.length > 8 && x.flecha === "true" && /^KOA /.test(x.nombre)), "nombre/pista/flecha: " + JSON.stringify(r));
     afirmar(errores.length === 0, "errores de JS: " + errores.join("; "));
     await contexto.close();
   });
 
-  await prueba("F9-2", "Clic en eSPORTS del pie abre /esports/ en la misma pestaña, con el sitio de eSports", async () => {
+  await prueba("F9-2", "Los conectores de eSPORTS y XHOCK del pie abren en la misma pestaña (sin target) y apuntan al dominio KOA", async () => {
     const { contexto, pagina } = await nuevaPagina(browser);
-    await Promise.all([pagina.waitForURL(/\/esports\/$/), pagina.click(".footer__site--esports")]);
-    const estado = await pagina.evaluate(() => ({ titulo: document.title, imgRotas: [...document.images].filter((i) => i.getAttribute("src") && i.complete && !i.naturalWidth).length }));
-    afirmar(/esports/i.test(estado.titulo) && estado.imgRotas === 0, JSON.stringify(estado));
-    await contexto.close();
-  });
-
-  await prueba("F9-3", "Clic en XHOCK del pie navega a /Xhock/ en la misma pestaña (lo sirve el Worker koa-xhock)", async () => {
-    const { contexto, pagina } = await nuevaPagina(browser);
-    await Promise.all([pagina.waitForURL(/\/Xhock\/$/), pagina.click(".footer__site--sports")]);
+    const r = await pagina.evaluate(() => ["esports", "sports"].map((k) => { const a = document.querySelector(".koa-footer__site--" + k); return { href: a.href, target: a.getAttribute("target") }; }));
+    afirmar(r[0].href === "https://koa-hub.com/esports/" && r[1].href === "https://koa-hub.com/Xhock/" && r.every((x) => !x.target), JSON.stringify(r));
     await contexto.close();
   });
 
@@ -855,7 +850,7 @@ async function nuevaPagina(browser, opciones, inicial) {
         const { contexto, pagina } = await nuevaPagina(browser, { viewport: { width: ancho, height: 900 } });
         await enIdioma(pagina, idioma);
         const r = await pagina.evaluate(() => ({
-          pistas: [...document.querySelectorAll(".footer__site-hint")].map((e) => e.textContent.trim()),
+          pistas: [...document.querySelectorAll(".koa-footer__site-hint")].map((e) => e.textContent.trim()),
           desborde: document.documentElement.scrollWidth > document.documentElement.clientWidth
         }));
         afirmar(!r.desborde, `${idioma}/${ancho}: desborde horizontal`);
@@ -869,13 +864,13 @@ async function nuevaPagina(browser, opciones, inicial) {
 
   await prueba("F9-5", "Con teclado el foco es visible en los conectores del pie y respeta «reducir movimiento»", async () => {
     const { contexto, pagina } = await nuevaPagina(browser);
-    await pagina.focus(".footer__site--wellness");
-    const normal = await pagina.evaluate(() => { const c = getComputedStyle(document.querySelector(".footer__site--wellness")); return { transform: c.transform, fondo: c.backgroundColor }; });
+    await pagina.focus(".koa-footer__site--wellness");
+    const normal = await pagina.evaluate(() => { const c = getComputedStyle(document.querySelector(".koa-footer__site--wellness")); return { transform: c.transform, fondo: c.backgroundColor }; });
     afirmar(normal.transform !== "none", "sin cambio visible al enfocar: " + JSON.stringify(normal));
     await contexto.close();
     const rm = await nuevaPagina(browser, { reducedMotion: "reduce" });
-    await rm.pagina.focus(".footer__site--wellness");
-    const quieto = await rm.pagina.evaluate(() => getComputedStyle(document.querySelector(".footer__site--wellness")).transform);
+    await rm.pagina.focus(".koa-footer__site--wellness");
+    const quieto = await rm.pagina.evaluate(() => getComputedStyle(document.querySelector(".koa-footer__site--wellness")).transform);
     afirmar(quieto === "none", "con movimiento reducido no debe desplazarse: " + quieto);
     await rm.contexto.close();
   });
@@ -999,7 +994,7 @@ async function nuevaPagina(browser, opciones, inicial) {
     await contexto.route("**/js/main.js*", (r) => setTimeout(() => r.continue().catch(() => {}), ms));
   }
 
-  await prueba("F11-1", "Con JS y mientras carga: esqueleto en las 7 secciones y el pie, aria-hidden, main con aria-busy", async () => {
+  await prueba("F11-1", "Con JS y mientras carga: esqueleto en las 7 secciones (el pie compartido pinta sin esqueleto), aria-hidden, main con aria-busy", async () => {
     const contexto = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await conMainLento(contexto, 2500);
     const pagina = await contexto.newPage();
@@ -1010,7 +1005,7 @@ async function nuevaPagina(browser, opciones, inicial) {
       activo: document.documentElement.classList.contains("skel-on"),
       busy: document.getElementById("contenido").getAttribute("aria-busy"),
       secciones: ids.map((id) => { const e = document.querySelector("#" + id + " > .skel"); return !!e && e.getAttribute("aria-hidden") === "true" && getComputedStyle(e).visibility === "visible"; }),
-      pie: !!document.querySelector("footer .skel[aria-hidden='true']"),
+      pie: !!document.querySelector("footer .skel[aria-hidden='true'], .koa-footer"),
       pointer: getComputedStyle(document.querySelector(".skel")).pointerEvents,
     }), SECCIONES_SKEL);
     afirmar(r.activo && r.busy === "true", JSON.stringify(r));
