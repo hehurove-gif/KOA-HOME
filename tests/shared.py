@@ -116,15 +116,16 @@ def fase2(br, ports):
         pg.wait_for_selector("footer.site-footer" if own else "footer[data-koa-ready]"); pg.wait_for_timeout(300)
         check(f"F2-{tag}-1", f"{tag}: módulo de scroll activo y barra de progreso creada",
               pg.evaluate("document.documentElement.classList.contains('koa-scroll-on') && !!document.querySelector('.koa-progress')"))
-        if not own:
-            st = pg.evaluate("""()=>{const b=document.querySelector('.koa-footer__brand');const r=b.getBoundingClientRect();
+        FB = ".site-footer [data-koa-reveal]" if own else ".koa-footer__brand,.koa-footer__grid>div,.koa-footer__grid>nav,.koa-footer__bottom"
+        if True:
+            st = pg.evaluate("""()=>{const b=document.querySelector('.site-footer [data-koa-reveal], .koa-footer__brand');const r=b.getBoundingClientRect();
               return {op:getComputedStyle(b).opacity, below:r.top>innerHeight}}""")
             if st["below"]: check(f"F2-{tag}-2", f"{tag}: el footer espera al scroll (opacity 0)", st["op"] == "0", st)
         scroll_all(pg)
         left = pg.evaluate("[...document.querySelectorAll('[data-koa-reveal]:not(.koa-in)')].map(e=>e.tagName+'.'+e.className).slice(0,5)")
         check(f"F2-{tag}-3", f"{tag}: tras recorrer la página todo [data-koa-reveal] apareció", not left, left)
-        if not own:
-            ops = pg.evaluate("[...document.querySelectorAll('.koa-footer__brand,.koa-footer__grid>div,.koa-footer__grid>nav,.koa-footer__bottom')].map(e=>getComputedStyle(e).opacity)")
+        if True:
+            ops = pg.evaluate("sel=>[...document.querySelectorAll(sel)].map(e=>getComputedStyle(e).opacity)", FB)
             check(f"F2-{tag}-4", f"{tag}: el footer quedó 100% visible", ops and all(o == "1" for o in ops), ops)
         sc = pg.evaluate("(()=>{const m=getComputedStyle(document.querySelector('.koa-progress')).transform;return m==='none'?1:parseFloat(m.split('(')[1])})()")
         check(f"F2-{tag}-5", f"{tag}: la barra de progreso llega al final (scaleX≈1)", abs(sc - 1) < 0.02, sc)
