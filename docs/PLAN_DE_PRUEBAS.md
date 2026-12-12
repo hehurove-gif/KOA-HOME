@@ -183,3 +183,14 @@ Se repite `tests/run.js` completo. F7-1/F7-2 ahora exigen que no quede «KOA SPO
 | F13-3 | CSP permite Google Analytics |
 
 Pendiente en producción: pegar el ID en `public/js/analytics.js` y ver la visita en Analytics → Tiempo real.
+
+## Aviso de cookies (HUB y eSPORTS)
+
+| Prueba | Esperado |
+|---|---|
+| CK-1 primera visita | Sale el aviso y no se pide nada a Google |
+| CK-2 Aceptar | Se cierra, carga gtag.js y la elección se recuerda al recargar |
+| CK-3 Rechazar | No carga Google, tampoco al recargar |
+| CK-4 «Preferencias de cookies» en el pie | Vuelve a abrir el aviso |
+| CK-5 móvil 390 px | El aviso cabe en la pantalla, sin scroll horizontal |
+| F13-2 (tests/run.js) | Solo koa-hub.com, solo tras aceptar, sin aviso doble en Wellness |

@@ -1169,20 +1169,25 @@ async function nuevaPagina(browser, opciones, inicial) {
     afirmar(mapa.includes("<loc>https://koa-hub.com/wellness/</loc>"), "sitemap sin wellness");
   });
 
-  await prueba("F13-2", "analytics.js: con ID carga solo en koa-hub.com y respeta el rechazo", async () => {
+  await prueba("F13-2", "analytics.js: carga solo en koa-hub.com y solo tras aceptar", async () => {
     const fuente = fs.readFileSync(path.join(ROOT, "js", "analytics.js"), "utf8");
-    const correr = (id, hostname, eleccion) => {
+    const correr = (id, hostname, eleccion, wellness) => {
       const cargados = [];
-      const ctx = { window: {}, Date, location: { hostname }, localStorage: { getItem: () => eleccion },
-        document: { createElement: () => ({}), head: { appendChild: (s) => cargados.push(s.src) } } };
+      const nodo = () => ({ setAttribute() {}, addEventListener() {}, appendChild() {} });
+      const ctx = { window: wellness ? { KOAConsent: {} } : {}, Date, location: { hostname }, localStorage: { getItem: () => eleccion },
+        document: { documentElement: { lang: "es" }, createElement: nodo, getElementById: () => null, addEventListener() {},
+          head: { appendChild: (s) => s.src && cargados.push(s.src) }, body: { appendChild: (n) => cargados.push(n.id) } } };
       vm.createContext(ctx);
       vm.runInContext(fuente.replace(/var ID = "[^"]*";/, `var ID = "${id}";`), ctx);
-      return cargados;
+      return cargados.join();
     };
-    afirmar(correr("G-PRUEBA123", "koa-hub.com", null)[0] === "https://www.googletagmanager.com/gtag/js?id=G-PRUEBA123", "no cargó");
-    afirmar(correr("", "koa-hub.com", null).length === 0, "cargó sin ID");
-    afirmar(correr("G-PRUEBA123", "localhost", null).length === 0, "cargó fuera del dominio");
-    afirmar(correr("G-PRUEBA123", "koa-hub.com", "denied").length === 0, "ignoró el rechazo");
+    const gtag = "https://www.googletagmanager.com/gtag/js?id=G-PRUEBA123";
+    afirmar(correr("G-PRUEBA123", "koa-hub.com", null) === "koa-consent", "sin elección debe solo mostrar el aviso");
+    afirmar(correr("G-PRUEBA123", "koa-hub.com", "granted") === gtag, "no cargó tras aceptar");
+    afirmar(correr("G-PRUEBA123", "koa-hub.com", "denied") === "", "ignoró el rechazo");
+    afirmar(correr("G-PRUEBA123", "koa-hub.com", null, true) === gtag, "Wellness: no debe repetir el aviso");
+    afirmar(correr("", "koa-hub.com", null) === "", "actuó sin ID");
+    afirmar(correr("G-PRUEBA123", "localhost", null) === "", "actuó fuera del dominio");
   });
 
   await prueba("F13-3", "La política de contenidos permite Google Analytics", async () => {
