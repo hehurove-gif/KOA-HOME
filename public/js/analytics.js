@@ -3,7 +3,7 @@
    Vacío = no carga nada. Fuera de koa-hub.com (local, workers.dev) tampoco.
    XHOCK no lo usa: ya mide con Google Tag Manager. */
 (function () {
-  var ID = "";
+  var ID = "G-0LHFS700J9";
 
   if (!/^G-[A-Z0-9]+$/.test(ID) || !/^(www\.)?koa-hub\.com$/.test(location.hostname)) { return; }
   /* Respeta a quien rechazó la medición en el aviso de cookies de XHOCK (mismo dominio). */
