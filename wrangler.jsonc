@@ -27,5 +27,8 @@
   // (ver docs/DOMINIO.md). Se puede agregar desde el panel o descomentando:
   // "routes": [{ "pattern": "koa-hub.com", "custom_domain": true }],
   "workers_dev": true,
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true }
+  }
 }
