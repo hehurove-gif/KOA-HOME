@@ -896,48 +896,12 @@ a {
 
 .pillar {
   --pillar-accent: var(--text);
-  position: relative;
-  overflow: hidden;
-  padding: clamp(1.5rem, 3vw, 2.25rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.25s ease, border-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.pillar::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: var(--pillar-accent);
-}
-
-.pillar::after {
-  content: "";
-  position: absolute;
-  top: -35%;
-  right: -20%;
-  width: 11rem;
-  height: 11rem;
-  border-radius: 50%;
-  background: var(--pillar-accent);
-  filter: blur(70px);
-  opacity: 0.14;
-  pointer-events: none;
-}
-
-.pillar:hover {
-  border-color: var(--pillar-accent);
-  box-shadow: 0 1.8rem 3.2rem var(--shadow);
-  transform: translateY(-0.25rem);
+  padding: 0.5rem 0;
 }
 
 .pillar__title {
-  margin: 1.4rem 0 0.4rem;
-  color: var(--text-strong);
+  margin: 0 0 0.4rem;
+  color: var(--pillar-accent);
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
@@ -971,8 +935,6 @@ a {
 .units__note {
   max-width: 46rem;
   margin: -1rem 0 2rem;
-  padding-left: 1rem;
-  border-left: 2px solid var(--accent-red);
   color: var(--muted);
   font-size: 0.88rem;
 }
@@ -1005,26 +967,6 @@ a {
   inset: 0 0 auto;
   height: 2px;
   background: var(--unit-accent);
-  box-shadow: 0 0 1.2rem var(--unit-accent);
-}
-
-.unit-card::after {
-  content: "";
-  position: absolute;
-  right: -30%;
-  bottom: -45%;
-  width: 16rem;
-  height: 16rem;
-  border-radius: 50%;
-  background: var(--unit-wash);
-  filter: blur(90px);
-  pointer-events: none;
-}
-
-.unit-card:hover {
-  border-color: var(--unit-accent);
-  box-shadow: 0 1.8rem 3.4rem var(--shadow);
-  transform: translateY(-0.4rem);
 }
 
 .unit-card--esports {
@@ -1312,8 +1254,6 @@ a {
 .branch__aside {
   position: relative;
   align-self: start;
-  padding-left: 1.25rem;
-  border-left: 3px solid var(--branch-rule);
 }
 
 @media (min-width: 961px) {
@@ -1464,8 +1404,6 @@ a {
 
 .branch__quote {
   margin: 1.75rem 0 0;
-  padding: 0.15rem 0 0.15rem 1rem;
-  border-left: 3px solid var(--branch-rule);
   color: var(--text-strong);
   font-family: var(--font-display);
   font-size: clamp(1.1rem, 1.8vw, 1.35rem);
@@ -1570,22 +1508,7 @@ a {
 }
 
 .value {
-  display: flex;
-  flex-direction: column;
-  min-height: 13.5rem;
-  padding: 1.35rem 1.3rem 1.45rem;
-  border: 1px solid var(--philosophy-line);
-  border-top: 3px solid var(--philosophy-card-top);
-  border-radius: var(--radius-sm);
-  background: var(--philosophy-card);
-  transition: transform 0.25s ease, border-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.value:hover {
-  border-color: var(--philosophy-card-top);
-  box-shadow: 0 1.2rem 2.4rem rgba(0, 6, 18, 0.18);
-  transform: translateY(-0.25rem);
+  padding: 0.5rem 0;
 }
 
 .value__title {
@@ -2111,13 +2034,6 @@ a {
    Responsive
    -------------------------------------------------------------------------- */
 
-@media (max-width: 1120px) {
-
-  .value {
-    min-height: 13.5rem;
-  }
-}
-
 @media (max-width: 960px) {
   html {
     scroll-padding-top: 8.5rem;
@@ -2183,10 +2099,6 @@ a {
     max-width: 34rem;
   }
 
-  .value {
-    min-height: 12.5rem;
-  }
-
 }
 
 @media (max-width: 640px) {
@@ -2224,10 +2136,6 @@ a {
 
   .hero__title {
     font-size: clamp(3.8rem, 21vw, 6rem);
-  }
-
-  .value {
-    min-height: auto;
   }
 
   .branch__focus-list {
@@ -2533,7 +2441,6 @@ a {
   gap: 0.85rem;
   padding: 0.55rem 0.75rem 0.55rem 0.55rem;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--site-accent);
   color: var(--text);
   text-decoration: none;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
@@ -2665,7 +2572,6 @@ a {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.7rem 0.85rem;
-  border-left: 3px solid var(--sub-accent);
   color: var(--text);
   text-decoration: none;
   transition: background-color 0.2s ease;

@@ -451,8 +451,8 @@ async function nuevaPagina(browser, opciones, inicial) {
 
   await prueba("F4-4", "Los bloques entran con el scroll (reversible, sin JS por cada scroll) y quedan visibles", async () => {
     const { contexto, pagina } = await nuevaPagina(browser, { viewport: { width: 1440, height: 900 } });
-    const info = await pagina.evaluate(() => ({ nativo: CSS.supports("animation-timeline: view()"), y: Math.round(document.querySelector(".unit-card, .pillar").getBoundingClientRect().top + window.scrollY) }));
-    const op = () => pagina.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".unit-card, .pillar")).opacity));
+    const info = await pagina.evaluate(() => ({ nativo: CSS.supports("animation-timeline: view()"), y: Math.round(document.querySelector(".unit-card").getBoundingClientRect().top + window.scrollY) }));
+    const op = () => pagina.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".unit-card")).opacity));
     await pagina.evaluate(() => window.scrollTo(0, 0));
     await pagina.waitForTimeout(300);
     const a = await op();
@@ -1215,6 +1215,16 @@ async function nuevaPagina(browser, opciones, inicial) {
       .filter((h) => [...h.querySelectorAll("*")].some((e) => getComputedStyle(e).color !== getComputedStyle(h).color))
       .map((h) => h.textContent.trim()));
     afirmar(mal.length === 0, mal.join("; "));
+    await contexto.close();
+  });
+
+  await prueba("F15-1", "Anti AI slop: pilares y valores sin caja; sin bordes izquierdos de color en el contenido", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    const r = await pagina.evaluate(() => ({
+      cajas: [...document.querySelectorAll(".pillar, .value")].filter((e) => { const c = getComputedStyle(e); return parseFloat(c.borderTopWidth) || parseFloat(c.borderLeftWidth) || c.backgroundColor !== "rgba(0, 0, 0, 0)" || c.boxShadow !== "none"; }).length,
+      bordes: [...document.querySelectorAll("header *, main *")].filter((e) => { const c = getComputedStyle(e); return parseFloat(c.borderLeftWidth) >= 2 && !parseFloat(c.borderRightWidth); }).map((e) => e.className)
+    }));
+    afirmar(r.cajas === 0 && r.bordes.length === 0, JSON.stringify(r));
     await contexto.close();
   });
 

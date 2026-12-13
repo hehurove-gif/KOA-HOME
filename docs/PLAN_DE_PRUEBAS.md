@@ -194,3 +194,15 @@ Pendiente en producción: pegar el ID en `public/js/analytics.js` y ver la visit
 | CK-4 «Preferencias de cookies» en el pie | Vuelve a abrir el aviso |
 | CK-5 móvil 390 px | El aviso cabe en la pantalla, sin scroll horizontal |
 | F13-2 (tests/run.js) | Solo koa-hub.com, solo tras aceptar, sin aviso doble en Wellness |
+
+## Anti AI slop (13-dic-2026)
+
+Skill instalada en `.claude/skills/anti-ai-slop/`. Detector: `python3 .claude/skills/anti-ai-slop/scripts/detectar.py public`.
+
+| ID | Prueba |
+|----|--------|
+| F14-1 | Sin antetítulos, numeración, flechas ni puntos medios en cabecera y contenido (es, en, ja) |
+| F14-2 | Cada titular usa un solo color |
+| F15-1 | Pilares y valores sin caja; sin bordes izquierdos de color |
+
+Se mantiene a propósito (la marca o el cliente lo pidió): animaciones al bajar, esqueletos, esfera y marquesina; "Transforma. Supera. Conecta."; frases literales del KOA-dex; datos de torneos y comida, que publica el sitio de eSPORTS; tarjetas de las tres fuerzas. El pie compartido (`public/shared/`) no se tocó.
