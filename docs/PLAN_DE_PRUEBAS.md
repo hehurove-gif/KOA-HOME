@@ -217,3 +217,10 @@ Se mantiene a propósito (la marca o el cliente lo pidió): animaciones al bajar
 Las historias personales de los fundadores (KOA-dex) no se publican sin que ellos lo pidan.
 
 | F16-3 | Los nombres de las fuerzas no se enciman (992, 1280, 390 px) |
+
+## Fase 17: dos efectos de texto
+
+| ID | Prueba |
+|----|--------|
+| F17-1 | Tachado y marcatextos se dibujan una vez al verse |
+| F17-2 | Con «reducir movimiento», texto quieto y completo |

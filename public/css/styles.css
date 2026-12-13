@@ -956,6 +956,37 @@ a {
   margin-top: 0.6rem;
 }
 
+/* Efectos de texto (dos, una sola vez). Sin JS o con «reducir movimiento»
+   quedan ya tachado y ya subrayado. */
+
+[data-fx="tachar"] {
+  text-decoration: line-through var(--accent-red) 0.12em;
+  transition: text-decoration-color 0.5s ease 0.3s;
+}
+
+[data-fx="tachar"] + strong {
+  transition: opacity 0.4s ease 0.9s;
+}
+
+[data-fx="marcador"] {
+  background: linear-gradient(rgba(5, 5, 3, 0.55), rgba(5, 5, 3, 0.55)) no-repeat 0 88% / 100% 0.22em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.9s cubic-bezier(0.23, 1, 0.32, 1) 0.2s;
+}
+
+[data-fx="tachar"].fx-espera {
+  text-decoration-color: transparent;
+}
+
+[data-fx="tachar"].fx-espera + strong {
+  opacity: 0;
+}
+
+[data-fx="marcador"].fx-espera {
+  background-size: 0 0.22em;
+}
+
 /* Qué significa KOA y manifiesto */
 
 .meaning__title {

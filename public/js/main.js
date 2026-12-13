@@ -522,6 +522,35 @@ function iniciarEntrada() {
   });
 }
 
+/**
+ * Tachado y marcatextos: se dibujan una vez, cuando el texto entra en pantalla.
+ */
+function iniciarEfectosTexto() {
+  if (
+    !("IntersectionObserver" in window) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  const observador = new IntersectionObserver(
+    function (entradas) {
+      entradas.forEach(function (entrada) {
+        if (entrada.isIntersecting) {
+          entrada.target.classList.remove("fx-espera");
+          observador.unobserve(entrada.target);
+        }
+      });
+    },
+    { threshold: 0.6 }
+  );
+
+  document.querySelectorAll("[data-fx]").forEach(function (elemento) {
+    elemento.classList.add("fx-espera");
+    observador.observe(elemento);
+  });
+}
+
 /** Ajuste opcional del giro de la órbita (lo define iniciarRecorridoOrbita). */
 let ajusteGiro = null;
 
@@ -1041,6 +1070,7 @@ function iniciar() {
   iniciarIdioma();
   iniciarTema();
   iniciarEntrada();
+  iniciarEfectosTexto();
   iniciarOrbita();
   iniciarRecorridoOrbita();
   iniciarCinta();

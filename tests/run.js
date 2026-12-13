@@ -1264,6 +1264,30 @@ async function nuevaPagina(browser, opciones, inicial) {
     }
   });
 
+  await prueba("F17-1", "Efectos: tachado y marcador se dibujan al entrar en pantalla y el texto queda legible", async () => {
+    const { contexto, pagina, errores } = await nuevaPagina(browser);
+    const estado = () => pagina.evaluate(() => [...document.querySelectorAll("[data-fx]")].map((e) => e.classList.contains("fx-espera")));
+    afirmar((await estado()).join() === "true,true", "deben esperar: " + await estado());
+    for (const sel of ['[data-fx="tachar"]', '[data-fx="marcador"]']) {
+      await pagina.locator(sel).evaluate((e) => e.scrollIntoView({ block: "center" }));
+      await pagina.waitForTimeout(1600);
+    }
+    afirmar((await estado()).join() === "false,false", "no se activaron: " + await estado());
+    afirmar(await pagina.locator(".meaning__shift strong").evaluate((e) => getComputedStyle(e).opacity) === "1", "la frase nueva no se ve");
+    afirmar(errores.length === 0, errores.join("; "));
+    await contexto.close();
+  });
+
+  await prueba("F17-2", "Con «reducir movimiento» no hay espera: ya tachado, subrayado y visible", async () => {
+    const contexto = await browser.newContext({ reducedMotion: "reduce" });
+    const pagina = await contexto.newPage();
+    await pagina.goto(BASE, { waitUntil: "load" });
+    await pagina.waitForTimeout(500);
+    const r = await pagina.evaluate(() => ({ espera: document.querySelectorAll(".fx-espera").length, linea: getComputedStyle(document.querySelector('[data-fx="tachar"]')).textDecorationLine }));
+    afirmar(r.espera === 0 && r.linea === "line-through", JSON.stringify(r));
+    await contexto.close();
+  });
+
   await browser.close();
 
   const ancho = Math.max(...resultados.map((r) => r.id.length));
