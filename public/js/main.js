@@ -52,7 +52,6 @@ function tieneTexto(clave) {
 const RAMAS = [
   {
     id: "rama-esports",
-    numero: "01",
     tema: "esports",
     nombre: "KOA eSPORTS",
     descripcion: "unit.esports.desc",
@@ -67,7 +66,6 @@ const RAMAS = [
   },
   {
     id: "rama-sports",
-    numero: "02",
     tema: "sports",
     nombre: "KOA XHOCK",
     descripcion: "unit.sports.desc",
@@ -81,7 +79,6 @@ const RAMAS = [
   },
   {
     id: "rama-wellness",
-    numero: "03",
     tema: "wellness",
     nombre: "KOA WELLNESS",
     descripcion: "unit.wellness.desc",
@@ -143,15 +140,6 @@ function crearRama(rama) {
   articulo.id = rama.id;
   articulo.setAttribute("aria-labelledby", rama.id + "-titulo");
 
-  const cabecera = document.createElement("div");
-  cabecera.className = "unit-card__top";
-
-  const numero = document.createElement("span");
-  numero.className = "unit-card__index";
-  numero.setAttribute("aria-hidden", "true");
-  numero.textContent = rama.numero;
-  cabecera.appendChild(numero);
-
   const titulo = document.createElement("h3");
   titulo.className = "unit-card__title";
   titulo.id = rama.id + "-titulo";
@@ -174,7 +162,6 @@ function crearRama(rama) {
 
   frase.appendChild(enfasis);
 
-  articulo.appendChild(cabecera);
   articulo.appendChild(titulo);
   articulo.appendChild(descripcion);
   articulo.appendChild(frase);
@@ -199,13 +186,7 @@ function crearRama(rama) {
     externoTexto.setAttribute("data-i18n", rama.enlaceExterno.texto);
     externoTexto.textContent = t(rama.enlaceExterno.texto);
 
-    const externoFlecha = document.createElement("span");
-    externoFlecha.setAttribute("aria-hidden", "true");
-    externoFlecha.textContent = "\u2197";
-
     externo.appendChild(externoTexto);
-    externo.appendChild(document.createTextNode(" "));
-    externo.appendChild(externoFlecha);
     acciones.appendChild(externo);
   }
 
@@ -218,13 +199,7 @@ function crearRama(rama) {
   accesoTexto.setAttribute("data-i18n", "unit.explore");
   accesoTexto.textContent = t("unit.explore");
 
-  const accesoFlecha = document.createElement("span");
-  accesoFlecha.className = "unit-card__cta-arrow";
-  accesoFlecha.setAttribute("aria-hidden", "true");
-  accesoFlecha.textContent = "\u2197";
-
   acceso.appendChild(accesoTexto);
-  acceso.appendChild(accesoFlecha);
   acciones.appendChild(acceso);
   articulo.appendChild(acciones);
   columna.appendChild(articulo);

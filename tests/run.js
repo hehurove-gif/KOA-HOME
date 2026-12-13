@@ -903,12 +903,12 @@ async function nuevaPagina(browser, opciones, inicial) {
     const r = await pagina.evaluate(() => ({
       btn: document.getElementById("nav-sitios-btn").getAttribute("aria-controls"),
       popup: document.getElementById("nav-sitios-btn").getAttribute("aria-haspopup"),
-      enlaces: [...document.querySelectorAll("#nav-sitios a")].map((a) => [a.querySelector(".site-nav__sub-name").textContent.trim(), a.getAttribute("href"), a.querySelector(".site-nav__sub-arrow").getAttribute("aria-hidden")]),
+      enlaces: [...document.querySelectorAll("#nav-sitios a")].map((a) => [a.querySelector(".site-nav__sub-name").textContent.trim(), a.getAttribute("href")]),
       pistas: [...document.querySelectorAll("#nav-sitios .site-nav__sub-hint")].map((e) => e.textContent.trim().length > 8)
     }));
     const e = await estadoMenu(pagina);
     afirmar(r.btn === "nav-sitios" && r.popup === "true", JSON.stringify(r));
-    afirmar(JSON.stringify(r.enlaces.map((x) => x.slice(0, 2))) === JSON.stringify([["KOA eSPORTS", "/esports/"], ["KOA XHOCK", "/Xhock/"], ["KOA WELLNESS", "/wellness/"]]) && r.enlaces.every((x) => x[2] === "true") && r.pistas.every(Boolean), JSON.stringify(r.enlaces));
+    afirmar(JSON.stringify(r.enlaces.map((x) => x.slice(0, 2))) === JSON.stringify([["KOA eSPORTS", "/esports/"], ["KOA XHOCK", "/Xhock/"], ["KOA WELLNESS", "/wellness/"]]) && r.pistas.every(Boolean), JSON.stringify(r.enlaces));
     afirmar(e.abierto === "false" && e.oculto && !e.visible, "debe iniciar cerrado: " + JSON.stringify(e));
     afirmar(errores.length === 0, errores.join("; "));
     await contexto.close();
@@ -1193,6 +1193,29 @@ async function nuevaPagina(browser, opciones, inicial) {
   await prueba("F13-3", "La política de contenidos permite Google Analytics", async () => {
     const csp = (await fetch(BASE)).headers.get("content-security-policy") || "";
     afirmar(/script-src[^;]*googletagmanager/.test(csp) && /connect-src[^;]*google-analytics/.test(csp), csp);
+  });
+
+  await prueba("F14-1", "Anti AI slop: sin antetítulos, numeración, flechas ni puntos medios (es, en, ja)", async () => {
+    const { contexto, pagina, errores } = await nuevaPagina(browser);
+    for (const lang of ["es", "en", "ja"]) {
+      await pagina.click(`.lang-switch__btn[data-lang="${lang}"]`);
+      const r = await pagina.evaluate(() => ({
+        sobran: document.querySelectorAll(".eyebrow, .pillar__index, .value__index, .branch__index, .unit-card__index, .marquee__dot").length,
+        signos: (document.querySelector(".site-header").textContent + document.getElementById("contenido").innerText).match(/[↗→·]|0\d \//g)
+      }));
+      afirmar(r.sobran === 0 && !r.signos, lang + ": " + JSON.stringify(r));
+    }
+    afirmar(errores.length === 0, errores.join("; "));
+    await contexto.close();
+  });
+
+  await prueba("F14-2", "Anti AI slop: cada titular usa un solo color", async () => {
+    const { contexto, pagina } = await nuevaPagina(browser);
+    const mal = await pagina.evaluate(() => [...document.querySelectorAll("main h1, main h2")]
+      .filter((h) => [...h.querySelectorAll("*")].some((e) => getComputedStyle(e).color !== getComputedStyle(h).color))
+      .map((h) => h.textContent.trim()));
+    afirmar(mal.length === 0, mal.join("; "));
+    await contexto.close();
   });
 
   await browser.close();

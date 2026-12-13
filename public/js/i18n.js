@@ -32,7 +32,6 @@ window.KOA_I18N = {
     "theme.ariaToLight": "Cambiar a modo claro",
     "theme.ariaToDark": "Cambiar a modo oscuro",
 
-    "hero.eyebrow": "Ecosistema KOA",
     "hero.claim": "Transforma. Supera. Conecta.",
     "hero.text": "KOA reúne deporte, gaming y bienestar en una misma comunidad. Un solo punto de partida y tres formas de crecer y conectar con otros.",
     "hero.cta1": "Explorar las fuerzas",
@@ -45,14 +44,12 @@ window.KOA_I18N = {
     "m.gaming": "Gaming",
     "m.wellness": "Bienestar",
 
-    "eco.eyebrow": "01 / Ecosistema",
     "eco.title": "Ecosistema KOA",
     "eco.lead": "Tres formas de moverse y una misma filosofía: crecer, competir y conectar.",
     "pillar.esports": "Estrategia, competencia y conexión.",
     "pillar.sports": "Hockey, competencia y superación.",
     "pillar.wellness": "Bienestar, presencia y transformación.",
 
-    "forces.eyebrow": "02 / Fuerzas",
     "forces.title": "Tres fuerzas, un mismo origen",
     "forces.lead1": "KOA se despliega en tres fuerzas. KOA eSPORTS convierte el juego en comunidad, KOA XHOCK convierte el esfuerzo en carácter y KOA WELLNESS convierte el bienestar en una forma de vivir.",
     "forces.lead2": "Cada una tiene su propio terreno, su propio lenguaje y su propia comunidad, pero las tres nacen del mismo lugar: el movimiento como herramienta para volver a ti.",
@@ -78,7 +75,6 @@ window.KOA_I18N = {
     "unit.explore": "Explorar esta fuerza",
     "unit.exploreAria": "Explorar {name}",
 
-    "detail.eyebrow": "03 / Las fuerzas a fondo",
     "detail.title": "Lo que hay detrás de cada fuerza",
     "detail.lead": "Cada fuerza tiene su propio territorio, su promesa y su manera de vivirse.",
     "promise.esports": "Momentos de conexión",
@@ -111,7 +107,6 @@ window.KOA_I18N = {
     "f.we.3.d": "La capacidad de volver a ti una y otra vez.",
     "q.we": "“No necesitas convertirte en alguien más. Necesitas ser más de ti.”",
 
-    "phil.eyebrow": "04 / Filosofía",
     "phil.title": "Filosofía compartida",
     "phil.lead": "Las disciplinas cambian; la manera de afrontarlas no. Estos cinco valores son el punto de encuentro de las tres fuerzas de KOA.",
     "v1.t": "Voluntad",
@@ -125,12 +120,10 @@ window.KOA_I18N = {
     "v5.t": "Propósito",
     "v5.d": "Vivir con propósito es entender que cada decisión construye quién eres y hacia dónde vas.",
 
-    "cta.eyebrow": "05 / Explora",
     "cta.title": "Tres formas de ser KOA.",
     "cta.text": "Deporte, gaming y bienestar conviven en un mismo ecosistema. Encuentra tu punto de entrada.",
     "cta.btn": "Ver las tres fuerzas",
 
-    "contact.eyebrow": "06 / Contacto",
     "contact.title": "KOA es <span>tu casa</span>",
     "contact.desc": "Cuando la gente se une, todos ganan.",
     "ch.open": "Abrir",
@@ -179,7 +172,6 @@ window.KOA_I18N = {
     "theme.ariaToLight": "Switch to light mode",
     "theme.ariaToDark": "Switch to dark mode",
 
-    "hero.eyebrow": "KOA ecosystem",
     "hero.claim": "Transform. Surpass. Connect.",
     "hero.text": "KOA brings sport, gaming and wellness together in one community. One starting point, three ways to grow and connect with others.",
     "hero.cta1": "Explore the forces",
@@ -192,14 +184,12 @@ window.KOA_I18N = {
     "m.gaming": "Gaming",
     "m.wellness": "Wellness",
 
-    "eco.eyebrow": "01 / Ecosystem",
     "eco.title": "KOA ecosystem",
     "eco.lead": "Three ways to move and one philosophy: grow, compete and connect.",
     "pillar.esports": "Strategy, competition and connection.",
     "pillar.sports": "Hockey, competition and self-improvement.",
     "pillar.wellness": "Well-being, presence and transformation.",
 
-    "forces.eyebrow": "02 / Forces",
     "forces.title": "Three forces, one origin",
     "forces.lead1": "KOA unfolds in three forces. KOA eSPORTS turns play into community, KOA XHOCK turns effort into character and KOA WELLNESS turns well-being into a way of living.",
     "forces.lead2": "Each has its own ground, its own language and its own community, but all three come from the same place: movement as a tool to come back to yourself.",
@@ -225,7 +215,6 @@ window.KOA_I18N = {
     "unit.explore": "Explore this force",
     "unit.exploreAria": "Explore {name}",
 
-    "detail.eyebrow": "03 / The forces in depth",
     "detail.title": "What's behind each force",
     "detail.lead": "Each force has its own territory, its promise and its own way of being lived.",
     "promise.esports": "Moments of connection",
@@ -258,7 +247,6 @@ window.KOA_I18N = {
     "f.we.3.d": "The ability to come back to yourself again and again.",
     "q.we": "“You don't need to become someone else. You need to become more of you.”",
 
-    "phil.eyebrow": "04 / Philosophy",
     "phil.title": "Shared philosophy",
     "phil.lead": "Disciplines change; the way we face them doesn't. These five values are where KOA's three forces meet.",
     "v1.t": "Willpower",
@@ -272,12 +260,10 @@ window.KOA_I18N = {
     "v5.t": "Purpose",
     "v5.d": "Living with purpose means understanding that every decision builds who you are and where you are going.",
 
-    "cta.eyebrow": "05 / Explore",
     "cta.title": "Three ways to be KOA.",
     "cta.text": "Sport, gaming and wellness live in one ecosystem. Find your way in.",
     "cta.btn": "See the three forces",
 
-    "contact.eyebrow": "06 / Contact",
     "contact.title": "KOA is <span>your home</span>",
     "contact.desc": "When people come together, everyone wins.",
     "ch.open": "Open",
@@ -326,7 +312,6 @@ window.KOA_I18N = {
     "theme.ariaToLight": "ライトモードに切り替える",
     "theme.ariaToDark": "ダークモードに切り替える",
 
-    "hero.eyebrow": "KOAエコシステム",
     "hero.claim": "変革する。超える。つながる。",
     "hero.text": "KOAは、スポーツ、ゲーミング、ウェルネスをひとつのコミュニティにまとめます。出発点はひとつ、成長して人とつながる道は3つです。",
     "hero.cta1": "3つの力を見る",
@@ -339,14 +324,12 @@ window.KOA_I18N = {
     "m.gaming": "ゲーミング",
     "m.wellness": "ウェルネス",
 
-    "eco.eyebrow": "01 / エコシステム",
     "eco.title": "KOAエコシステム",
     "eco.lead": "体を動かす道は3つ、哲学はひとつ。成長し、競い、つながること。",
     "pillar.esports": "戦略、競争、そしてつながり。",
     "pillar.sports": "ホッケー、競技、そして自分を超えること。",
     "pillar.wellness": "ウェルビーイング、今ここにいること、変容。",
 
-    "forces.eyebrow": "02 / 3つの力",
     "forces.title": "3つの力、ひとつの源",
     "forces.lead1": "KOAは3つの力として広がります。KOA eSPORTSは遊びをコミュニティに、KOA XHOCKは努力を人間性に、KOA WELLNESSはウェルビーイングを生き方に変えます。",
     "forces.lead2": "それぞれに固有のフィールド、言葉、コミュニティがありますが、3つとも同じ場所から生まれています。自分に戻るための手段としての「動き」です。",
@@ -372,7 +355,6 @@ window.KOA_I18N = {
     "unit.explore": "この力を知る",
     "unit.exploreAria": "{name}を知る",
 
-    "detail.eyebrow": "03 / 3つの力を深く知る",
     "detail.title": "それぞれの力の背景",
     "detail.lead": "それぞれの力に、固有のフィールドと約束、そして体験のしかたがあります。",
     "promise.esports": "つながりの瞬間",
@@ -405,7 +387,6 @@ window.KOA_I18N = {
     "f.we.3.d": "何度でも自分に戻れる力。",
     "q.we": "「他の誰かになる必要はありません。もっと、あなた自身になればいいのです。」",
 
-    "phil.eyebrow": "04 / フィロソフィー",
     "phil.title": "共有する哲学",
     "phil.lead": "競技は変わっても、向き合い方は変わりません。この5つの価値観が、KOAの3つの力が出会う場所です。",
     "v1.t": "意志",
@@ -419,12 +400,10 @@ window.KOA_I18N = {
     "v5.t": "目的",
     "v5.d": "目的をもって生きるとは、ひとつひとつの選択が自分をつくり、行き先を決めると理解することです。",
 
-    "cta.eyebrow": "05 / 探索",
     "cta.title": "KOAになる、3つの方法。",
     "cta.text": "スポーツ、ゲーミング、ウェルネスがひとつのエコシステムに共存しています。あなたの入口を見つけてください。",
     "cta.btn": "3つの力を見る",
 
-    "contact.eyebrow": "06 / お問い合わせ",
     "contact.title": "KOAは<span>あなたの家</span>",
     "contact.desc": "人が集まれば、みんなが勝つ。",
     "ch.open": "開く",

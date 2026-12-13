@@ -95,7 +95,6 @@
   --philosophy-bg: #0d0d0b;
   --philosophy-text: #f6f4f5;
   --philosophy-muted: rgba(246, 244, 245, 0.68);
-  --philosophy-eyebrow: rgba(246, 244, 245, 0.62);
   --philosophy-line: rgba(246, 244, 245, 0.13);
   --philosophy-line-strong: rgba(246, 244, 245, 0.26);
   --philosophy-card: #161614;
@@ -173,7 +172,6 @@
   --philosophy-bg: var(--we-cream);
   --philosophy-text: #050503;
   --philosophy-muted: rgba(5, 5, 3, 0.68);
-  --philosophy-eyebrow: rgba(5, 5, 3, 0.62);
   --philosophy-line: rgba(5, 5, 3, 0.14);
   --philosophy-line-strong: rgba(5, 5, 3, 0.28);
   --philosophy-card: #f6f4f5;
@@ -432,27 +430,6 @@ a {
    Tipografía de apoyo
    -------------------------------------------------------------------------- */
 
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin: 0 0 1.35rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.eyebrow__dot {
-  flex: none;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: var(--accent-red);
-  box-shadow: 0 0 0 0.3rem var(--dot-halo);
-}
-
 /* --------------------------------------------------------------------------
    Botones
    -------------------------------------------------------------------------- */
@@ -562,11 +539,6 @@ a {
   letter-spacing: -0.015em;
   line-height: 0.8;
   text-transform: uppercase;
-}
-
-.hero__title-alt {
-  color: var(--accent-red);
-  text-shadow: 0 0 3.5rem var(--glow-red);
 }
 
 .hero__claim {
@@ -862,11 +834,6 @@ a {
   white-space: nowrap;
 }
 
-.marquee__group .marquee__dot {
-  color: var(--accent-red);
-  font-size: 1.2em;
-}
-
 /* --------------------------------------------------------------------------
    Secciones
    -------------------------------------------------------------------------- */
@@ -966,16 +933,6 @@ a {
   border-color: var(--pillar-accent);
   box-shadow: 0 1.8rem 3.2rem var(--shadow);
   transform: translateY(-0.25rem);
-}
-
-.pillar__index {
-  display: block;
-  color: var(--pillar-accent);
-  font-family: var(--font-display);
-  font-size: 4rem;
-  font-weight: 800;
-  line-height: 0.85;
-  opacity: 0.92;
 }
 
 .pillar__title {
@@ -1085,23 +1042,6 @@ a {
   --unit-wash: var(--accent-wellness-soft);
 }
 
-.unit-card__top {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.unit-card__index {
-  color: var(--unit-accent);
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-}
-
 .unit-card__title {
   position: relative;
   z-index: 1;
@@ -1159,11 +1099,6 @@ a {
   text-underline-offset: 0.2em;
 }
 
-.division__link::after {
-  content: " \2197";
-  color: var(--unit-accent, var(--accent-red));
-}
-
 .unit-card__tags {
   position: relative;
   z-index: 1;
@@ -1208,12 +1143,6 @@ a {
 .unit-card__cta:hover,
 .unit-card__cta:focus-visible {
   color: var(--unit-accent);
-}
-
-.unit-card__cta-arrow {
-  color: var(--unit-accent);
-  font-size: 1rem;
-  line-height: 1;
 }
 
 .unit-card__actions {
@@ -1394,32 +1323,6 @@ a {
   }
 }
 
-.branch__index {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0.34rem 0.65rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--branch-accent);
-  font-family: var(--font-display);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.branch__index::before {
-  content: "";
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--branch-accent);
-  box-shadow: 0 0 0.7rem var(--branch-accent);
-}
-
 .branch__name {
   margin: 0.8rem 0 0;
   color: var(--text-strong);
@@ -1589,12 +1492,6 @@ a {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.branch__link span {
-  color: var(--branch-accent);
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
 .branch__link:hover,
 .branch__link:focus-visible {
   background: var(--branch-rule);
@@ -1638,15 +1535,6 @@ a {
 .philosophy > .container {
   position: relative;
   z-index: 1;
-}
-
-.philosophy .eyebrow {
-  color: var(--philosophy-eyebrow);
-}
-
-.philosophy .eyebrow__dot {
-  background: var(--philosophy-index);
-  box-shadow: 0 0 0 0.3rem rgba(168, 19, 29, 0.16);
 }
 
 .philosophy :focus-visible {
@@ -1698,16 +1586,6 @@ a {
   border-color: var(--philosophy-card-top);
   box-shadow: 0 1.2rem 2.4rem rgba(0, 6, 18, 0.18);
   transform: translateY(-0.25rem);
-}
-
-.value__index {
-  display: block;
-  margin-bottom: 0.85rem;
-  color: var(--philosophy-index);
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
 }
 
 .value__title {
@@ -1784,15 +1662,6 @@ a {
   z-index: 1;
 }
 
-.cta .eyebrow {
-  color: var(--koa-bone);
-}
-
-.cta .eyebrow__dot {
-  background: var(--koa-bone);
-  box-shadow: none;
-}
-
 .cta__title {
   max-width: 20ch;
   margin: 0;
@@ -1838,10 +1707,6 @@ a {
   letter-spacing: -0.01em;
   line-height: 0.9;
   text-transform: uppercase;
-}
-
-.contact__title span {
-  color: var(--accent-red);
 }
 
 .contact__desc {
