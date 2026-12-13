@@ -222,8 +222,8 @@ async function nuevaPagina(browser, opciones, inicial) {
       await contexto.close();
       return n;
     };
-    const d = [await cols({ width: 1440, height: 900 }, "#fuerzas-lista > .col"), await cols({ width: 1440, height: 900 }, ".pillars > .col"), await cols({ width: 1440, height: 900 }, ".values > .col")];
-    const m = [await cols({ width: 390, height: 844 }, "#fuerzas-lista > .col"), await cols({ width: 390, height: 844 }, ".pillars > .col"), await cols({ width: 390, height: 844 }, ".values > .col")];
+    const d = [await cols({ width: 1440, height: 900 }, "#fuerzas-lista > .col"), await cols({ width: 1440, height: 900 }, ".pillar:first-child > *"), await cols({ width: 1440, height: 900 }, ".values > .col")];
+    const m = [await cols({ width: 390, height: 844 }, "#fuerzas-lista > .col"), await cols({ width: 390, height: 844 }, ".pillar:first-child > *"), await cols({ width: 390, height: 844 }, ".values > .col")];
     afirmar(d.join() === "3,3,5", "escritorio " + d.join());
     afirmar(m.join() === "1,1,1", "móvil " + m.join());
   });
@@ -988,13 +988,13 @@ async function nuevaPagina(browser, opciones, inicial) {
   });
 
   /* ---------------- Fase 11: esqueletos de carga ---------------- */
-  const SECCIONES_SKEL = ["inicio", "ecosistema", "fuerzas", "fuerzas-detalle", "filosofia", "explora", "contacto"];
+  const SECCIONES_SKEL = ["inicio", "ecosistema", "fuerzas", "fuerzas-detalle", "filosofia", "explora", "contacto", "sentido", "manifiesto"];
 
   async function conMainLento(contexto, ms) {
     await contexto.route("**/js/main.js*", (r) => setTimeout(() => r.continue().catch(() => {}), ms));
   }
 
-  await prueba("F11-1", "Con JS y mientras carga: esqueleto en las 7 secciones (el pie compartido pinta sin esqueleto), aria-hidden, main con aria-busy", async () => {
+  await prueba("F11-1", "Con JS y mientras carga: esqueleto en las 9 secciones (el pie compartido pinta sin esqueleto), aria-hidden, main con aria-busy", async () => {
     const contexto = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await conMainLento(contexto, 2500);
     const pagina = await contexto.newPage();
@@ -1226,6 +1226,42 @@ async function nuevaPagina(browser, opciones, inicial) {
     }));
     afirmar(r.cajas === 0 && r.bordes.length === 0, JSON.stringify(r));
     await contexto.close();
+  });
+
+  await prueba("F16-1", "Contenido nuevo (significado, qué entrena cada fuerza, qué diseñamos, manifiesto, promesa) traducido en es, en y ja", async () => {
+    const { contexto, pagina, errores } = await nuevaPagina(browser);
+    const vistos = [];
+    for (const lang of ["es", "en", "ja"]) {
+      await pagina.click(`.lang-switch__btn[data-lang="${lang}"]`);
+      const r = await pagina.evaluate(() => [...document.querySelectorAll("#sentido [data-i18n], #ecosistema [data-i18n], #manifiesto [data-i18n], #explora [data-i18n]")].map((e) => e.textContent.trim()));
+      afirmar(r.length >= 20 && r.every((x) => x && !/^[a-z]+\.[a-z0-9]+$/.test(x)), lang + ": " + JSON.stringify(r));
+      vistos.push(r.join("|"));
+    }
+    afirmar(new Set(vistos).size === 3, "algún idioma no cambió");
+    afirmar(await pagina.locator('#explora a[href^="https://chat.whatsapp.com/"]').count() === 1, "sin enlace a WhatsApp");
+    afirmar(errores.length === 0, errores.join("; "));
+    await contexto.close();
+  });
+
+  await prueba("F16-2", "Sin scroll horizontal a 375 px en los tres idiomas", async () => {
+    const contexto = await browser.newContext({ viewport: { width: 375, height: 800 } });
+    const pagina = await contexto.newPage();
+    await pagina.goto(BASE, { waitUntil: "load" });
+    for (const lang of ["es", "en", "ja"]) {
+      await pagina.click(`.lang-switch__btn[data-lang="${lang}"]`);
+      const sobra = await pagina.evaluate(() => [...document.querySelectorAll("#sentido *, #ecosistema *, #manifiesto *, #explora .cta *")].filter((e) => !e.closest(".skel") && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && getComputedStyle(e).overflow === "visible" && e.getBoundingClientRect().right > 376).map((e) => e.className));
+      afirmar(sobra.length === 0 && await pagina.evaluate(() => document.documentElement.scrollWidth <= 375), lang + ": " + JSON.stringify(sobra));
+    }
+    await contexto.close();
+  });
+
+  await prueba("F16-3", "Cada nombre de fuerza cabe en su columna sin encimarse (992, 1280 y 390 px)", async () => {
+    for (const width of [992, 1280, 390]) {
+      const { contexto, pagina } = await nuevaPagina(browser, { viewport: { width, height: 800 } });
+      const mal = await pagina.evaluate(() => [...document.querySelectorAll(".pillar__title")].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width > e.clientWidth - parseFloat(getComputedStyle(e).paddingLeft) - parseFloat(getComputedStyle(e).paddingRight) + 1; }).map((e) => e.textContent));
+      afirmar(mal.length === 0, width + ": " + mal);
+      await contexto.close();
+    }
   });
 
   await browser.close();

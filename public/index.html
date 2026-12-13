@@ -51,7 +51,7 @@
   </script>
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap-grid.min.css">
   <link rel="stylesheet" href="vendor/bootstrap/bootstrap-utilities.min.css">
-  <link rel="stylesheet" href="css/styles.css?v=20261213b">
+  <link rel="stylesheet" href="css/styles.css?v=20261213c">
   <link rel="stylesheet" href="shared/koa-footer.css?v=20261209b">
   <link rel="stylesheet" href="shared/koa-scroll.css?v=20261209b">
 </head>
@@ -195,6 +195,22 @@
       </div>
     </div>
 
+    <section data-skel class="section meaning" id="sentido" aria-labelledby="sentido-titulo">
+      <div class="skel " aria-hidden="true"><div class="container skel__in"><i class="sk sk--title"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div>
+      <div class="container">
+        <div class="meaning__inner row gy-4 gx-lg-5">
+          <div class="col-lg-7">
+            <h2 class="section__title meaning__title" id="sentido-titulo" data-i18n="mean.title">En hawaiano, KOA significa guerrero valiente.</h2>
+          </div>
+          <div class="meaning__body col-lg-5">
+            <p data-i18n="mean.body">Un guerrero que actúa desde el corazón, con compasión, pero con una voluntad inquebrantable. Aquí no luchamos contra otros; luchamos para expandirnos.</p>
+            <p data-i18n="mean.join">Unimos alma, mente, corazón y espíritu con una sola intención:</p>
+            <p class="meaning__shift"><span data-i18n="mean.old">sobrevivir</span> <strong data-i18n="mean.new">vivir con propósito</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section data-skel class="section section--ecosystem" id="ecosistema" aria-labelledby="ecosistema-titulo">
       <div class="skel skel--band" aria-hidden="true"><div class="container skel__in"><div class="row align-items-end gy-4 skel__head"><div class="col-lg-7"><i class="sk sk--title"></i></div><div class="col-lg-5"><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="row row-cols-1 row-cols-md-3 g-3"><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div></div></div></div>
       <div class="container">
@@ -207,26 +223,32 @@
           </div>
         </div>
 
-        <ul class="pillars row row-cols-1 row-cols-md-3 g-3">
-          <li class="col">
-            <div class="pillar pillar--gaming h-100">
-              <h3 class="pillar__title">eSPORTS</h3>
-              <p class="pillar__text" data-i18n="pillar.esports">Estrategia, competencia y conexión.</p>
-            </div>
+        <ul class="pillars">
+          <li class="pillar pillar--gaming row gy-2 gx-lg-5 align-items-baseline">
+            <h3 class="pillar__title col-lg-5">eSPORTS</h3>
+            <p class="pillar__train col-lg-4" data-i18n="train.esports">El gaming entrena tu mente.</p>
+            <p class="pillar__text col-lg-3" data-i18n="pillar.esports">Estrategia, competencia y conexión.</p>
           </li>
-          <li class="col">
-            <div class="pillar pillar--sport h-100">
-              <h3 class="pillar__title">XHOCK</h3>
-              <p class="pillar__text" data-i18n="pillar.sports">Hockey, competencia y superación.</p>
-            </div>
+          <li class="pillar pillar--sport row gy-2 gx-lg-5 align-items-baseline">
+            <h3 class="pillar__title col-lg-5">XHOCK</h3>
+            <p class="pillar__train col-lg-4" data-i18n="train.sports">El deporte entrena tu cuerpo.</p>
+            <p class="pillar__text col-lg-3" data-i18n="pillar.sports">Hockey, competencia y superación.</p>
           </li>
-          <li class="col">
-            <div class="pillar pillar--wellness h-100">
-              <h3 class="pillar__title">WELLNESS</h3>
-              <p class="pillar__text" data-i18n="pillar.wellness">Bienestar, presencia y transformación.</p>
-            </div>
+          <li class="pillar pillar--wellness row gy-2 gx-lg-5 align-items-baseline">
+            <h3 class="pillar__title col-lg-5">WELLNESS</h3>
+            <p class="pillar__train col-lg-4" data-i18n="train.wellness">El wellness alinea tu energía.</p>
+            <p class="pillar__text col-lg-3" data-i18n="pillar.wellness">Bienestar, presencia y transformación.</p>
           </li>
         </ul>
+        <div class="craft row gy-3 gx-lg-5">
+          <h3 class="craft__title col-lg-4" data-i18n="craft.title">Qué diseñamos</h3>
+          <ul class="craft__list col-lg-8">
+            <li data-i18n="craft.1">Eventos deportivos y de eSports</li>
+            <li data-i18n="craft.2">Experiencias de movimiento y bienestar</li>
+            <li data-i18n="craft.3">Espacios de comunidad, presencial y digital</li>
+            <li data-i18n="craft.4">Programas de desarrollo personal a través del rendimiento</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -454,6 +476,17 @@
       </div>
     </section>
 
+    <section data-skel class="section manifesto" id="manifiesto" aria-labelledby="manifiesto-titulo">
+      <div class="skel " aria-hidden="true"><div class="container skel__in"><i class="sk sk--title"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div>
+      <div class="container">
+        <div class="manifesto__inner">
+          <h2 class="section__title" id="manifiesto-titulo" data-i18n="man.title">Nacimos de una ruptura</h2>
+          <p class="manifesto__lead" data-i18n="man.lead">No para quedarnos en pedazos, sino para reconstruirnos más fuertes, más conscientes y más vivos.</p>
+          <p class="manifesto__text" data-i18n="man.text">KOA es el lugar donde el movimiento se convierte en medicina, el sudor se vuelve decreto y el juego se transforma en estrategia de vida. Somos una revolución interna para quienes sienten que hay algo más.</p>
+        </div>
+      </div>
+    </section>
+
     <section data-skel class="philosophy" id="filosofia" aria-labelledby="filosofia-titulo">
       <div class="skel skel--phil" aria-hidden="true"><div class="container skel__in"><div class="row align-items-end gy-4 skel__head"><div class="col-lg-7"><i class="sk sk--title"></i></div><div class="col-lg-5"><i class="sk sk--line"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3"><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div><div class="col"><div class="sk sk--card"><i class="sk sk--pill"></i><i class="sk sk--sub"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i></div></div></div></div></div>
       <div class="container">
@@ -505,9 +538,9 @@
       <div class="skel " aria-hidden="true"><div class="container skel__in"><div class="sk sk--card sk--cta"><i class="sk sk--title"></i><i class="sk sk--line"></i><i class="sk sk--line sk--w60"></i><i class="sk sk--btn"></i></div></div></div>
       <div class="container">
         <div class="cta">
-          <h2 class="cta__title" id="explora-titulo" data-i18n="cta.title">Tres formas de ser KOA.</h2>
-          <p class="cta__text" data-i18n="cta.text">Deporte, gaming y bienestar conviven en un mismo ecosistema. Encuentra tu punto de entrada.</p>
-          <a class="button button--inverse" href="#fuerzas" data-i18n="cta.btn">Ver las tres fuerzas</a>
+          <h2 class="cta__title" id="explora-titulo"><span data-i18n="prom.a">Si te atreves a moverte con nosotros,</span> <span class="cta__mark" data-i18n="prom.mark">nunca más caminarás solo</span> <span data-i18n="prom.b">hacia tu mejor versión.</span></h2>
+          <p class="cta__text" data-i18n="prom.slogan">Energía en acción.</p>
+          <a class="button button--inverse" href="https://chat.whatsapp.com/CAX7kTUQhjNDlcl8fpBTUA" target="_blank" rel="noopener noreferrer" data-i18n="prom.btn">Unirme al WhatsApp de KOA</a>
         </div>
       </div>
     </section>
@@ -583,8 +616,8 @@
 
   <script src="shared/koa-footer.js?v=20261209b" defer></script>
   <script src="shared/koa-scroll.js?v=20261209b" defer></script>
-  <script src="js/i18n.js?v=20261213b" defer></script>
-  <script src="js/main.js?v=20261213b" defer></script>
+  <script src="js/i18n.js?v=20261213c" defer></script>
+  <script src="js/main.js?v=20261213c" defer></script>
   <script src="/js/analytics.js" defer></script>
 </body>
 </html>

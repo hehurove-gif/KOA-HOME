@@ -478,7 +478,7 @@ function iniciarTema() {
  */
 function iniciarEntrada() {
   const selector =
-    ".pillar, .unit-card, .branch, .value, .channel, .cta, .contact__intro, .section__head, .philosophy__head";
+    ".meaning__inner, .craft, .manifesto__inner, .pillar, .unit-card, .branch, .value, .channel, .cta, .contact__intro, .section__head, .philosophy__head";
   const elementos = Array.prototype.slice.call(
     document.querySelectorAll(selector)
   );

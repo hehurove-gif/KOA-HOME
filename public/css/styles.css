@@ -889,6 +889,8 @@ a {
 /* Pilares del ecosistema */
 
 .pillars {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem);
   list-style: none;
   padding-left: 0;
   margin-bottom: 0;
@@ -903,9 +905,9 @@ a {
   margin: 0 0 0.4rem;
   color: var(--pillar-accent);
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: clamp(2.6rem, 6.4vw, 5rem);
+  font-weight: 800;
+  letter-spacing: 0;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -914,6 +916,103 @@ a {
   margin: 0;
   color: var(--muted);
   font-size: 0.92rem;
+}
+
+.pillar__train {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.craft {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+
+.craft__title,
+.craft__list {
+  margin: 0;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+
+.craft__title {
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.craft__list {
+  list-style: none;
+  color: var(--text-strong);
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.craft__list li + li {
+  margin-top: 0.6rem;
+}
+
+/* Qué significa KOA y manifiesto */
+
+.meaning__title {
+  font-size: clamp(2.8rem, 7vw, 5.6rem);
+  text-wrap: balance;
+}
+
+.meaning__body {
+  align-self: end;
+  color: var(--muted);
+}
+
+.meaning__body .meaning__shift {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.meaning__shift strong {
+  display: inline-block;
+  color: var(--text-strong);
+  font-weight: 800;
+}
+
+.manifesto {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(5rem, 12vw, 10rem);
+}
+
+.manifesto__inner {
+  max-width: 62rem;
+  margin-left: auto;
+}
+
+.manifesto__lead {
+  margin: 1.5rem 0 2rem;
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.6vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.02;
+}
+
+.manifesto__text {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+:root[lang="ja"] .manifesto__lead,
+:root[lang="ja"] .craft__list,
+:root[lang="ja"] .pillar__train {
+  line-height: 1.35;
 }
 
 .pillar--sport {
@@ -1586,10 +1685,10 @@ a {
 }
 
 .cta__title {
-  max-width: 20ch;
+  max-width: 24ch;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5.5vw, 4.5rem);
+  font-size: clamp(2.2rem, 4.8vw, 4rem);
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 0.9;

@@ -206,3 +206,14 @@ Skill instalada en `.claude/skills/anti-ai-slop/`. Detector: `python3 .claude/sk
 | F15-1 | Pilares y valores sin caja; sin bordes izquierdos de color |
 
 Se mantiene a propósito (la marca o el cliente lo pidió): animaciones al bajar, esqueletos, esfera y marquesina; "Transforma. Supera. Conecta."; frases literales del KOA-dex; datos de torneos y comida, que publica el sitio de eSPORTS; tarjetas de las tres fuerzas. El pie compartido (`public/shared/`) no se tocó.
+
+## Fase 16: contenido nuevo desde el KOA-dex
+
+| ID | Prueba |
+|----|--------|
+| F16-1 | Significado, qué entrena cada fuerza, qué diseñamos, manifiesto y promesa, en es, en y ja; botón al WhatsApp |
+| F16-2 | Sin scroll horizontal a 375 px |
+
+Las historias personales de los fundadores (KOA-dex) no se publican sin que ellos lo pidan.
+
+| F16-3 | Los nombres de las fuerzas no se enciman (992, 1280, 390 px) |
