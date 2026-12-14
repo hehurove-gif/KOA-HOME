@@ -1195,6 +1195,15 @@ async function nuevaPagina(browser, opciones, inicial) {
     afirmar(/script-src[^;]*googletagmanager/.test(csp) && /connect-src[^;]*google-analytics/.test(csp), csp);
   });
 
+  await prueba("F18-1", "SEO: etiquetas para compartir y JSON-LD que liga KOA con KOA eSports", async () => {
+    const html = await (await fetch(BASE)).text();
+    for (const n of ["og:title", "og:url", "og:image", "twitter:card"]) afirmar(html.includes('"' + n + '" content="'), "falta " + n);
+    const grafo = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+    afirmar(grafo[0].subOrganization["@id"] === "https://koa-hub.com/esports/#organization", "sin liga a eSports");
+    const imagen = await fetch(BASE + new URL(grafo[0].logo).pathname.slice(1));
+    afirmar(imagen.status === 200, "logo " + imagen.status);
+  });
+
   await prueba("F14-1", "Anti AI slop: sin antetítulos, numeración, flechas ni puntos medios (es, en, ja)", async () => {
     const { contexto, pagina, errores } = await nuevaPagina(browser);
     for (const lang of ["es", "en", "ja"]) {

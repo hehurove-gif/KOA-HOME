@@ -224,3 +224,9 @@ Las historias personales de los fundadores (KOA-dex) no se publican sin que ello
 |----|--------|
 | F17-1 | Tachado y marcatextos se dibujan una vez al verse |
 | F17-2 | Con «reducir movimiento», texto quieto y completo |
+
+## Fase 18: datos para buscadores
+
+| ID | Prueba |
+|----|--------|
+| F18-1 | Open Graph, Twitter y JSON-LD (KOA y KOA eSports) con logo accesible |
