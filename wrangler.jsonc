@@ -27,8 +27,13 @@
   // (ver docs/DOMINIO.md). Se puede agregar desde el panel o descomentando:
   // "routes": [{ "pattern": "koa-hub.com", "custom_domain": true }],
   "workers_dev": true,
+  // Seguimiento en Cloudflare (Workers → Observability): logs, trazas e Issues (errores agrupados).
+  // redact_query_string quita los parámetros de las URL (tokens, códigos) antes de guardarlas.
   "observability": {
     "enabled": true,
-    "logs": { "enabled": true, "invocation_logs": true, "persist": true }
+    "redact_query_string": true,
+    "issues": { "enabled": true },
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "persist": true, "head_sampling_rate": 1 }
   }
 }
